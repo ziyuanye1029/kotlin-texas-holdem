@@ -327,6 +327,18 @@ A-K-Q-J-10 → [14]
 | M5 — Bot & UI | ⬜ Not Started |
 | M6 — Integration & Polish | ⬜ Not Started |
 
+### TODO — Test Coverage & GitHub Actions (After M2)
+
+- [ ] Integrate a Kotlin code coverage tool (Kover or JaCoCo).
+- [ ] Generate and inspect HTML coverage reports.
+- [ ] Understand Line Coverage and Branch Coverage.
+- [ ] Identify uncovered code paths and improve unit tests.
+- [ ] Set minimum coverage thresholds (e.g., 80% Line Coverage).
+- [ ] Configure GitHub Actions to automatically run build, unit tests, and coverage checks on Pull Requests.
+- [ ] Fail CI when tests fail or coverage falls below the required threshold.
+
+**Goal:** Gain hands-on experience with automated testing, code coverage analysis, and CI quality gates in a production-style Kotlin backend workflow.
+
 ## 6. 今日总结
 
 完成了 `HandCategory` 和 `HandStrength` 的设计与实现。
