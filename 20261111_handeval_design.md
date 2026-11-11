@@ -168,7 +168,7 @@ val b = pair.component2()
 
 ### 核心测试（P0）
 
-- [ ] **TC01 — Different Categories**  
+- [x] **TC01 — Different Categories**  
   Flush vs Straight。预期 Flush 获胜。
 
 - [ ] **TC02 — First TieBreaker Differs**  
@@ -230,6 +230,87 @@ val b = pair.component2()
 | `HandEvaluator` | 从实际的 Card 列表计算牌力 |
 
 后续还需要支持从七张牌中选出最强的五张组合。
+
+## M2 — HandStrength TieBreaker Convention
+
+### 设计原则
+
+`HandStrength` 由两个字段组成：
+
+```kotlin
+data class HandStrength(
+    val category: HandCategory,
+    val tieBreakers: List<Int>
+)
+```
+
+- `category`：牌型类别，使用 `strength` 比较强弱。
+- `tieBreakers`：同一牌型内部的比较序列。
+- `Rank` 的数值范围为 `2–14`，其中 `J=11`、`Q=12`、`K=13`、`A=14`。
+- `tieBreakers` 必须按照**扑克规则的比较优先级**排列，不一定是简单的数值降序。
+- 同一个 `HandCategory` 的 `tieBreakers` 必须具有固定长度。
+- 花色不参与牌力比较。
+
+### 各牌型 TieBreaker 格式（从强到弱）
+
+| HandCategory | TieBreaker 格式 | 示例 |
+|---|---|---|
+| `STRAIGHT_FLUSH` | `[highestStraightRank]` | `[14]`：皇家同花顺 |
+| `FOUR_OF_A_KIND` | `[fourRank, kicker]` | `[9, 14]`：四条 9 + A |
+| `FULL_HOUSE` | `[threeRank, pairRank]` | `[13, 2]`：KKK22 |
+| `FLUSH` | `[r1, r2, r3, r4, r5]` | `[14, 11, 9, 6, 2]` |
+| `STRAIGHT` | `[highestStraightRank]` | `[10]`：6-7-8-9-10 |
+| `THREE_OF_A_KIND` | `[threeRank, kicker1, kicker2]` | `[7, 14, 12]` |
+| `TWO_PAIR` | `[highPair, lowPair, kicker]` | `[14, 9, 13]` |
+| `ONE_PAIR` | `[pairRank, kicker1, kicker2, kicker3]` | `[14, 13, 9, 7]` |
+| `HIGH_CARD` | `[r1, r2, r3, r4, r5]` | `[14, 12, 10, 7, 3]` |
+
+### 排序约束
+
+**1. Flush / High Card**
+
+五张牌按 Rank 从大到小排列。
+
+**2. One Pair / Three of a Kind / Four of a Kind**
+
+优先放重复牌的 Rank，其余 Kicker 按从大到小排列。
+
+**3. Two Pair**
+
+优先放较大的对子，再放较小的对子，最后放 Kicker。
+
+**4. Full House**
+
+先放三条的 Rank，再放对子的 Rank。即使对子的 Rank 更大，也不改变顺序。
+
+**5. Straight / Straight Flush**
+
+只记录顺子的最高有效 Rank，不需要存储其余四张牌。
+
+特殊情况：A-2-3-4-5（Wheel Straight）的最高有效 Rank 是 `5`，不是 `14`。
+
+```text
+A-K-Q-J-10 → [14]
+9-8-7-6-5 → [9]
+5-4-3-2-A → [5]
+```
+
+### 比较规则
+
+`HandStrength.compareTo()`：
+
+1. 比较 `category.strength`。
+2. 如果类别相同，按照 Lexicographical Order 逐项比较 `tieBreakers`。
+3. 第一个不同的值决定胜负。
+4. 完全相同的有效比较序列代表平局。
+
+### 设计约束
+
+`HandEvaluator` 负责生成规范化的 `tieBreakers`。
+
+`HandStrength` 只负责比较，不需要了解每种牌型的具体识别规则。
+
+**注意：** `HandStrength` 当前没有进行输入合法性验证，因此这些格式约束需要由后续的 `HandEvaluator` 保证。
 
 ## 5. 项目总体进度
 
