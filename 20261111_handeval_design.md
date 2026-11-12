@@ -171,41 +171,41 @@ val b = pair.component2()
 - [x] **TC01 — Different Categories**  
   Flush vs Straight。预期 Flush 获胜。
 
-- [ ] **TC02 — First TieBreaker Differs**  
+- [x] **TC02 — First TieBreaker Differs**  
   一对 A vs 一对 K。预期一对 A 获胜。
 
-- [ ] **TC03 — Middle TieBreaker Differs**  
+- [x] **TC03 — Middle TieBreaker Differs**  
   两对 A、9 vs 两对 A、8。预期 A、9 获胜，即使后者 kicker 更大。
 
-- [ ] **TC04 — Last TieBreaker Differs**  
+- [x] **TC04 — Last TieBreaker Differs**  
   一对 A，kickers K-Q-9 vs 一对 A，kickers K-Q-8。预期前者获胜。
 
-- [ ] **TC05 — Identical Strength**  
+- [x] **TC05 — Identical Strength**  
   两个相同的 `HandStrength`。预期 `compareTo() == 0`。
 
 ### 比较性质与边界测试（P1）
 
-- [ ] **TC06 — Reverse Comparison**  
+- [x] **TC06 — Reverse Comparison**  
   如果 `a > b`，那么 `b < a`。
 
-- [ ] **TC07 — Equality Consistency**  
+- [x] **TC07 — Equality Consistency**  
   两个独立创建、内容相同的 `HandStrength`。预期 `a == b` 且 `a.compareTo(b) == 0`。
 
-- [ ] **TC08 — Different TieBreaker Lengths**  
+- [x] **TC08 — Different TieBreaker Lengths**  
   相同类别下 `[14, 13]` vs `[14, 13, 12]`。预期较长序列更大。属于防御性测试，输入并非规范化的合法牌型表示。
 
 ### 额外测试（P2）
 
-- [ ] **TC09 — Transitivity**  
+- [x] **TC09 — Transitivity**  
   如果 `A > B` 且 `B > C`，那么 `A > C`。
 
-- [ ] **TC10 — Equal Category, Different TieBreakers**  
+- [x] **TC10 — Equal Category, Different TieBreakers**  
   两个牌型类别相同、比较序列不同的结果，预期 `a != b` 且 `compareTo()` 不为 `0`。
 
-- [ ] **TC11 — Category Takes Priority**  
+- [x] **TC11 — Category Takes Priority**  
   即使较弱类别拥有更大的 tie-breaker 数值，较强类别仍然获胜。
 
-- [ ] **TC12 — List Order Matters**  
+- [x] **TC12 — List Order Matters**  
   `[14, 13, 9]` 和 `[13, 14, 9]` 应当被视为不同的有序序列。此案例用于验证 `List.equals()`，不代表这两组序列都是同一牌型下的有效规范化结果。
 
 **测试完成标准：**
