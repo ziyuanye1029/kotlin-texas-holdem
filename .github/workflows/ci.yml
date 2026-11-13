@@ -29,10 +29,6 @@ jobs:
       - name: Run unit tests
         run: bash ./gradlew test
 
-      - name: Verify coverage threshold
-        run: bash ./gradlew koverVerify
-
-
       - name: Generate coverage report
         run: bash ./gradlew koverHtmlReport koverXmlReport
 
@@ -45,4 +41,10 @@ jobs:
             build/reports/kover/html/
             build/reports/kover/report.xml
           if-no-files-found: warn
+
+      - name: Print coverage results
+        run: bash ./gradlew koverLog
+
+      - name: Verify coverage threshold
+        run: bash ./gradlew koverVerify
 
