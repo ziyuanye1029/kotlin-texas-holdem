@@ -94,7 +94,7 @@ class BestHandFinderTest {
     }
 
     /**
-     * TC05-1 — Input validation: fewer than seven cards throw `IllegalArgumentException` (consider separate test methods).
+     * TC05-1 — Input validation: fewer than seven cards throw `IllegalArgumentException`
      */
     @Test
     fun fewerThanSevenCards(){
@@ -113,7 +113,7 @@ class BestHandFinderTest {
     }
 
     /**
-     * TC05-2 — Input validation: more than seven cards throw `IllegalArgumentException` (consider separate test methods).
+     * TC05-2 — Input validation: more than seven cards throw `IllegalArgumentException`
      */
     @Test
     fun moreThanSevenCards(){
@@ -134,7 +134,7 @@ class BestHandFinderTest {
     }
 
     /**
-     * TC05-3 — Input validation: a duplicate Card throw `IllegalArgumentException` (consider separate test methods).
+     * TC05-3 — Input validation: a duplicate Card throw `IllegalArgumentException`
      */
     @Test
     fun duplicateCards(){
