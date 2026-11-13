@@ -10,7 +10,7 @@ This is a learning project focused on Kotlin, object-oriented design, game rules
 
 - [x] M0 — Project Setup
 - [x] M1 — Card & Deck
-- [ ] M2 — Hand Evaluator
+- [x] M2 — Hand Evaluator
 - [ ] M3 — Game Lifecycle
 - [ ] M4 — Betting Engine
 - [ ] M5 — Bot & Console UI

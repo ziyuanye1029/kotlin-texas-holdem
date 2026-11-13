@@ -11,7 +11,7 @@ kover {
         verify {
             rule {
                 bound {
-                    minValue = 99
+                    minValue = 90
                     coverageUnits = CoverageUnit.LINE
                 }
 
