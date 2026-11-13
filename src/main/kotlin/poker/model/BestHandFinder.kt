@@ -19,7 +19,10 @@ class BestHandFinder {
         fun dfsHelper(index: Int, currList: MutableList<Card>) {
             if (currList.size == 5){
                 val currStrength = evaluator.evaluate(currList)
-                if (bestHand == null || currStrength > bestHand) {
+
+                val previousBest = bestHand
+
+                if (previousBest == null || currStrength > previousBest) {
                     bestHand = currStrength
                 }
                 return
