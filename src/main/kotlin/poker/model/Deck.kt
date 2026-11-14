@@ -35,11 +35,6 @@ class Deck {
             "Not enough cards"
         }
 
-//        val result: MutableList<Card> = mutableListOf()
-//        for (i in 1..count) {
-//            result.add(cards.removeAt(cards.size - 1))
-//        }
-//        return result
         return List(count) {draw()}
     }
 
