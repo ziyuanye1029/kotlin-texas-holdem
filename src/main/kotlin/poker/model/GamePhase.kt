@@ -5,6 +5,13 @@ enum class GamePhase {
     FLOP,
     TURN,
     RIVER,
-    SHOWDOWN
+    SHOWDOWN;
+
+    fun next(): GamePhase {
+        check(this != SHOWDOWN) {
+            "Cannot advance beyond SHOWDOWN"
+        }
+        return entries[this.ordinal + 1]
+    }
 }
 
