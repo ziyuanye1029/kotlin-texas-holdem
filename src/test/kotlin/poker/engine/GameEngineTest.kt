@@ -242,38 +242,168 @@ class GameEngineTest {
      * Create a valid GameEngine without calling startGame().
      * Call getViewFor("Alice").
      * Expect IllegalStateException.
-     *
-     * TC11 — Reject blank player IDs:
+     */
+    @Test
+    fun cannotViewGameBeforeItStarts() {
+        val players = listOf(
+            PlayerState("a", 1000),
+            PlayerState("b", 700)
+        )
+
+        val gameEngine = GameEngine(players)
+
+        assertFailsWith<IllegalStateException> {
+            gameEngine.getViewFor("a")
+        }
+    }
+
+    /** TC11 — Reject blank player IDs:
      * Start a valid game.
      * Call getViewFor("") and getViewFor("   ").
      * Expect IllegalArgumentException for both.
-     *
-     * TC12 — Reject unknown player IDs:
+     */
+    @Test
+    fun rejectBlankPlayerIds() {
+        val players = listOf(
+            PlayerState("a", 1000),
+            PlayerState("b", 700)
+        )
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+
+        assertFailsWith<IllegalArgumentException> {
+            gameEngine.getViewFor("")
+        }
+        assertFailsWith<IllegalArgumentException> {
+            gameEngine.getViewFor("     ")
+        }
+    }
+
+    /** TC12 — Reject unknown player IDs:
      * Start a game with Alice and Bob.
      * Call getViewFor("Charlie").
      * Expect IllegalArgumentException.
-     *
-     * TC13 — Player can see their own hole cards:
+     */
+    @Test
+    fun rejectUnknownPlayerIds() {
+        val players = listOf(
+            PlayerState("a", 1000),
+            PlayerState("b", 700)
+        )
+
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+
+        assertFailsWith<IllegalArgumentException> {
+            gameEngine.getViewFor("Charlie")
+        }
+    }
+
+    /** TC13 — Player can see their own hole cards:
      * Start a game with Alice and Bob.
      * Obtain Alice's view.
      * Verify Alice's PlayerView has 2 non-null hole cards.
-     *
-     * TC14 — Opponent's hole cards are hidden:
+     */
+    @Test
+    fun playerCanSeeTheirOwnHoleCards() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+
+        val aliceView = gameEngine.getViewFor("Alice")
+        val aliceHoleCards = assertNotNull(aliceView.players.first { it.id == "Alice" }.holeCards)
+
+        assertEquals(2, aliceHoleCards.size)
+    }
+
+    /** TC14 — Opponent's hole cards are hidden:
      * Start a game with Alice and Bob.
      * Obtain Alice's view.
      * Verify Bob's PlayerView has holeCards == null.
-     *
-     * TC15 — Privacy works in both directions:
+     */
+    @Test
+    fun opponentHoleCardsAreHidden() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+
+        val aliceView = gameEngine.getViewFor("Alice")
+        val bobHoleCards = aliceView.players.first { it.id == "Bob" }.holeCards
+
+        assertTrue(bobHoleCards == null)
+    }
+
+    /** TC15 — Privacy works in both directions:
      * Start a game with Alice and Bob.
      * Obtain views for both players.
      * Verify Alice can see only Alice's hole cards.
      * Verify Bob can see only Bob's hole cards.
      * Verify each player's hidden opponent cards are null.
-     *
-     * TC16 — Public game information is consistent:
+     */
+    @Test
+    fun privacyWorksInBothDirections() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+
+        players.forEach { player ->
+            val gameView = gameEngine.getViewFor(player.id)
+            val ownPlayerView = gameView.players.first { it.id == player.id }
+            val ownHoleCards = assertNotNull(ownPlayerView.holeCards)
+
+            assertEquals(2, ownHoleCards.size)
+        }
+
+        players.forEach { player ->
+            val gameView = gameEngine.getViewFor(player.id)
+            val notOwnPlayerView = gameView.players.filter { it.id != player.id }
+            notOwnPlayerView.forEach { opponent ->
+                assertNull(opponent.holeCards)
+            }
+        }
+    }
+
+    /** TC16 — Public game information is consistent:
      * Start a game with Alice and Bob.
      * Obtain views for both players.
      * Verify phase, pot, communityCards and public player
      * fields (id, chips, hasFolded) are consistent.
      */
+    @Test
+    fun publicGameInformationIsConsistent() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+        val aliceView = gameEngine.getViewFor("Alice")
+        val bobView = gameEngine.getViewFor("Bob")
+
+        assertEquals(aliceView.phase, bobView.phase)
+        assertEquals(aliceView.pot, bobView.pot)
+        assertEquals(aliceView.communityCards, bobView.communityCards)
+        assertEquals(aliceView.players.map { it.id }, bobView.players.map { it.id })
+        assertEquals(aliceView.players.map { it.chips }, bobView.players.map { it.chips })
+        assertEquals(aliceView.players.map { it.hasFolded }, bobView.players.map { it.hasFolded })
+    }
 }
