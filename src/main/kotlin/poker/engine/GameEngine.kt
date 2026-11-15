@@ -1,6 +1,7 @@
 package poker.engine
 
 import poker.model.*
+import poker.view.*
 
 class GameEngine (players: List<PlayerState>) {
     // players need to be private so the outsiders wont be able to visit it.
@@ -40,6 +41,34 @@ class GameEngine (players: List<PlayerState>) {
         // Commit currentState & deck
         currentState = preflopState
         deck = localDeck
+    }
+
+    fun getViewFor(playerId: String): GameView {
+        val state = checkNotNull(currentState) {
+            "Game not started"
+        }
+
+        require(playerId.isNotBlank()) {
+            "PlayerId cannot be blank"
+        }
+
+        require(state.players.any { it.id == playerId}) {
+            "PlayerId not found"
+        }
+
+        val gameView = GameView(
+            phase = state.phase,
+            players = state.players.map { player -> PlayerView(
+                id = player.id,
+                chips = player.chips,
+                holeCards = if (player.id == playerId) player.holeCards else null,
+                hasFolded = player.hasFolded
+            ) },
+            communityCards = state.communityCards,
+            pot = state.pot
+        )
+
+        return gameView
     }
 
 }
