@@ -2,6 +2,7 @@ package poker.engine
 
 import poker.model.*
 import poker.view.*
+import poker.rules.*
 
 class GameEngine (players: List<PlayerState>) {
     // players need to be private so the outsiders wont be able to visit it.
@@ -69,6 +70,25 @@ class GameEngine (players: List<PlayerState>) {
         )
 
         return gameView
+    }
+
+    fun advancePhase() {
+        val state = checkNotNull(currentState)
+        check(GameRules.canAdvance(state)) {
+            "Current phase cannot be advanced"
+        }
+
+        val nextDeck = checkNotNull(deck).copy()
+        val toPhase = GameRules.nextPhase(state.phase)
+        val cardsNeeded = GameRules.calculateCommunityCardsNeeded(toPhase)
+        val nextState = GameState(
+            phase = toPhase,
+            players = state.players,
+            communityCards = state.communityCards + nextDeck.draw(cardsNeeded),
+            pot = state.pot
+        )
+        deck = nextDeck
+        currentState = nextState
     }
 
 }

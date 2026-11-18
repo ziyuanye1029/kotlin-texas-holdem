@@ -406,4 +406,247 @@ class GameEngineTest {
         assertEquals(aliceView.players.map { it.chips }, bobView.players.map { it.chips })
         assertEquals(aliceView.players.map { it.hasFolded }, bobView.players.map { it.hasFolded })
     }
+
+
+    /**
+     * TC01 — Advance from PREFLOP to FLOP
+     *
+     * 1. Create a GameEngine with 2 players.
+     * 2. Start the game.
+     * 3. Get the initial GameView for player1.
+     * 4. Call advancePhase().
+     * 5. Get the updated GameView for player1.
+     *
+     * Verify:
+     * - Initial phase is PREFLOP.
+     * - Initial community cards are empty.
+     * - Updated phase is FLOP.
+     * - Updated community cards contain exactly 3 cards.
+     * - Player1's hole cards remain unchanged.
+     * - Pot remains unchanged.
+     */
+    @Test
+    fun advancePhaseFromPreflopToFlop() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+        val aliceBeforeView = gameEngine.getViewFor("Alice")
+        gameEngine.advancePhase()
+        val aliceAfterView = gameEngine.getViewFor("Alice")
+
+        assertEquals(GamePhase.PREFLOP, aliceBeforeView.phase)
+        assertTrue(aliceBeforeView.communityCards.isEmpty())
+
+        assertEquals(GamePhase.FLOP, aliceAfterView.phase)
+        assertEquals(3, aliceAfterView.communityCards.size)
+        assertEquals(aliceBeforeView.players.first { it.id == "Alice" }.holeCards, aliceAfterView.players.first { it.id == "Alice" }.holeCards)
+        assertEquals(aliceBeforeView.pot, aliceAfterView.pot)
+
+    }
+
+
+    /**
+     * TC02 — Advance from FLOP to TURN
+     *
+     * 1. Create a GameEngine with 2 players.
+     * 2. Start the game.
+     * 3. Advance once to FLOP.
+     * 4. Save the FLOP GameView.
+     * 5. Advance again to TURN.
+     * 6. Get the TURN GameView.
+     *
+     * Verify:
+     * - Phase is TURN.
+     * - Community cards contain exactly 4 cards.
+     * - The first 3 community cards are unchanged.
+     * - Player hole cards remain unchanged.
+     * - Pot remains unchanged.
+     */
+    @Test
+    fun advancePhaseFromFlopToTurn() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+        gameEngine.advancePhase() // to flop
+        val aliceFlopView = gameEngine.getViewFor("Alice")
+        gameEngine.advancePhase() // to turn
+        val aliceTurnView = gameEngine.getViewFor("Alice")
+
+        assertEquals(GamePhase.TURN, aliceTurnView.phase)
+        assertEquals(4, aliceTurnView.communityCards.size)
+        assertEquals(aliceFlopView.communityCards, aliceTurnView.communityCards.take(3))
+        assertEquals(aliceFlopView.players.first { it.id == "Alice" }.holeCards, aliceTurnView.players.first { it.id == "Alice" }.holeCards)
+        assertEquals(aliceFlopView.pot, aliceTurnView.pot)
+        assertEquals(3, aliceFlopView.communityCards.size)
+    }
+
+
+    /**
+     * TC03 — Advance from TURN to RIVER
+     *
+     * 1. Create a GameEngine with 2 players.
+     * 2. Start the game.
+     * 3. Advance to FLOP.
+     * 4. Advance to TURN.
+     * 5. Save the TURN GameView.
+     * 6. Advance to RIVER.
+     * 7. Get the RIVER GameView.
+     *
+     * Verify:
+     * - Phase is RIVER.
+     * - Community cards contain exactly 5 cards.
+     * - The first 4 community cards are unchanged.
+     * - Player hole cards remain unchanged.
+     * - Pot remains unchanged.
+     */
+    @Test
+    fun advancePhaseFromTurnToRiver() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+        gameEngine.advancePhase() // to flop
+        gameEngine.advancePhase() // to turn
+        val aliceTurnView = gameEngine.getViewFor("Alice")
+        gameEngine.advancePhase() // to river
+        val aliceRiverView = gameEngine.getViewFor("Alice")
+
+        assertEquals(GamePhase.RIVER, aliceRiverView.phase)
+        assertEquals(5, aliceRiverView.communityCards.size)
+        assertEquals(aliceTurnView.communityCards, aliceRiverView.communityCards.take(4))
+        assertEquals(aliceTurnView.players.first { it.id == "Alice" }.holeCards, aliceRiverView.players.first { it.id == "Alice" }.holeCards)
+        assertEquals(aliceTurnView.pot, aliceRiverView.pot)
+        assertEquals(4, aliceTurnView.communityCards.size)
+        assertEquals(GamePhase.TURN, aliceTurnView.phase)
+    }
+
+
+    /**
+     * TC04 — Advance from RIVER to SHOWDOWN
+     *
+     * 1. Create a GameEngine with 2 players.
+     * 2. Start the game.
+     * 3. Advance to FLOP.
+     * 4. Advance to TURN.
+     * 5. Advance to RIVER.
+     * 6. Save the RIVER GameView.
+     * 7. Advance to SHOWDOWN.
+     * 8. Get the SHOWDOWN GameView.
+     *
+     * Verify:
+     * - Phase is SHOWDOWN.
+     * - Community cards still contain exactly 5 cards.
+     * - Community cards are identical to RIVER.
+     * - Player hole cards remain unchanged.
+     * - Pot remains unchanged.
+     */
+    @Test
+    fun advancePhaseFromRiverToShowdown() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+        gameEngine.advancePhase() // to flop
+        gameEngine.advancePhase() // to turn
+        gameEngine.advancePhase() // to river
+        val aliceRiverView = gameEngine.getViewFor("Alice")
+        gameEngine.advancePhase() // to showdown
+        val aliceShowdownView = gameEngine.getViewFor("Alice")
+
+        assertEquals(GamePhase.SHOWDOWN, aliceShowdownView.phase)
+        assertEquals(5, aliceShowdownView.communityCards.size)
+        assertEquals(aliceRiverView.communityCards, aliceShowdownView.communityCards)
+        assertEquals(aliceRiverView.players.first { it.id == "Alice" }.holeCards, aliceShowdownView.players.first { it.id == "Alice" }.holeCards)
+        assertEquals(aliceRiverView.pot, aliceShowdownView.pot)
+        assertEquals(5, aliceRiverView.communityCards.size)
+        assertEquals(GamePhase.RIVER, aliceRiverView.phase)
+    }
+
+    /**
+     * TC05 — Cannot advance beyond SHOWDOWN
+     *
+     * 1. Create a GameEngine with 2 players.
+     * 2. Start the game.
+     * 3. Advance through all phases until SHOWDOWN.
+     * 4. Save the SHOWDOWN GameView.
+     * 5. Attempt to advancePhase() again.
+     *
+     * Verify:
+     * - advancePhase() throws IllegalStateException.
+     * - Game phase remains SHOWDOWN.
+     * - Community cards remain unchanged.
+     * - Player hole cards remain unchanged.
+     * - Pot remains unchanged.
+     */
+    @Test
+    fun cannotAdvanceBeyondShowdown() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+        gameEngine.advancePhase() // to flop
+        gameEngine.advancePhase() // to turn
+        gameEngine.advancePhase() // to river
+        gameEngine.advancePhase() // to showdown
+        val aliceShowdownView = gameEngine.getViewFor("Alice")
+
+        assertFailsWith<IllegalStateException> {
+            gameEngine.advancePhase() // advance further from showdown
+        }
+
+        val aliceNewView = gameEngine.getViewFor("Alice")
+
+        assertEquals(GamePhase.SHOWDOWN, aliceNewView.phase)
+        assertEquals(aliceShowdownView.communityCards, aliceNewView.communityCards)
+        assertEquals(aliceShowdownView.pot, aliceNewView.pot)
+        assertEquals(aliceShowdownView.players.first { it.id == "Alice" }.holeCards, aliceNewView.players.first { it.id == "Alice" }.holeCards)
+    }
+
+
+    /**
+     * TC06 — Cannot advance before game starts
+     *
+     * 1. Create a GameEngine with 2 players.
+     * 2. Do NOT call startGame().
+     * 3. Attempt to call advancePhase().
+     *
+     * Verify:
+     * - advancePhase() throws IllegalStateException.
+     */
+    @Test
+    fun cannotAdvanceBeforeGameStarts() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+        val gameEngine = GameEngine(players)
+
+        assertFailsWith<IllegalStateException> {
+            gameEngine.advancePhase()
+        }
+    }
+
 }

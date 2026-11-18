@@ -1,18 +1,20 @@
 package poker.model
 
-class Deck {
-//    private val cards: MutableList<Card> =
-//        Suit.entries.flatMap{
-//            suit -> Rank.entries.map {rank -> Card(suit, rank)}
-//        }.toMutableList()
-    private val cards: MutableList<Card> = mutableListOf()
-    init {
-        for (suit in Suit.entries) {
-            for (rank in Rank.entries){
-                cards.add(Card(suit, rank))
-            }
+class Deck private constructor(
+    private val cards: MutableList<Card>
+){
+
+    constructor(): this(generateCards())
+
+    companion object {
+        private fun generateCards(): MutableList<Card> {
+            return Suit.entries.flatMap {
+                    suit -> Rank.entries.map { rank ->
+                        Card(suit, rank) }
+            }.toMutableList()
         }
     }
+
 
     fun shuffle(){
         cards.shuffle()
@@ -41,4 +43,6 @@ class Deck {
     fun remaining(): Int {
         return cards.size
     }
+
+    fun copy(): Deck = Deck(cards.toMutableList())
 }

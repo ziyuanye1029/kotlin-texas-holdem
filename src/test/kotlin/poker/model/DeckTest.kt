@@ -69,4 +69,66 @@ class DeckTest{
         assertEquals(0, deck.remaining())
     }
 
+
+    /**
+     * M3.5 — Deck.copy() Test Cases
+     *
+     * TC01 — Copy preserves remaining cards and order:
+     * Create a Deck and shuffle it.
+     * Draw 5 cards from the original Deck.
+     * Create a copy.
+     * Verify both Decks have 47 remaining cards.
+     * Draw all remaining cards from both Decks.
+     * Verify the two drawn sequences are identical.
+     */
+    @Test
+    fun copyPreservesRemainingCardsAndOrder(){
+        val deck = Deck()
+        deck.shuffle()
+        deck.draw(5)
+
+        val deckCopy = deck.copy()
+        assertEquals(47, deck.remaining())
+        assertEquals(deck.remaining(), deckCopy.remaining())
+
+        assertEquals(deck.draw(deck.remaining()), deckCopy.draw(deckCopy.remaining()))
+        assertEquals(0, deck.remaining())
+        assertEquals(0, deckCopy.remaining())
+    }
+
+    /** TC02 — Copy is independent:
+     * Create a Deck and make a copy.
+     * Draw 3 cards from the copy.
+     * Verify the original Deck still has 52 cards.
+     * Verify the copy has 49 cards.
+     */
+    @Test
+    fun copyIsIndependent() {
+        val deck = Deck()
+        val deckCopy = deck.copy()
+        deckCopy.draw(3)
+
+        assertEquals(52, deck.remaining())
+        assertEquals(49, deckCopy.remaining())
+    }
+
+
+    /** TC03 — Original and copy can be modified independently:
+     * Create a Deck and make a copy.
+     * Shuffle the copy.
+     * Verify the original Deck's card order is unchanged.
+     * Draw 2 cards from the original Deck.
+     * Verify the copy's remaining count is still 52.
+     */
+    @Test
+    fun originalAndCopyCanBeModifiedIndependently() {
+        val deck = Deck()
+        val deckCopy = deck.copy()
+        val reference = deck.copy()
+
+        deckCopy.shuffle()
+        val cardSet = deck.draw(2)
+        assertEquals(52, deckCopy.remaining())
+        assertEquals(cardSet + deck.draw(deck.remaining()), reference.draw(52))
+    }
 }
