@@ -33,5 +33,11 @@ data class BettingRoundState (
         require(lastRaiseSize >= 0) {
             "Last raise size cannot be negative"
         }
+
+        require(
+            playersPendingAction.all { it in contributions }
+        ) {
+            "Pending players must exist in contributions"
+        }
     }
 }
