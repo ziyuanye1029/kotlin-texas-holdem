@@ -40,4 +40,39 @@ object BettingEngine {
         val updatedContributions = state.contributions + (playerId to updatedAmt)
         return state.copy(contributions = updatedContributions, playersPendingAction = state.playersPendingAction.drop(1))
     }
+
+    fun applyBet(
+        state: BettingRoundState,
+        playerId: String,
+        amount: Int,
+        minimumBet: Int,
+        activePlayerIdsInOrder: List<String>
+    ): BettingRoundState {
+        require(BettingRules.canBet(state = state, playerId = playerId, amount = amount, minimumBet = minimumBet)) {
+            "Current player cannot bet"
+        }
+
+        require(activePlayerIdsInOrder.toSet().size == activePlayerIdsInOrder.size) {
+            "Active player list cannot have duplicates"
+        }
+
+        require(playerId in activePlayerIdsInOrder.toSet()) {
+            "Active player list does not contain current player"
+        }
+
+        require(activePlayerIdsInOrder.all { it in state.contributions }) {
+            "Active players must exist in contributions"
+        }
+
+        val updatedContributions = state.contributions + (playerId to amount)
+        val index = activePlayerIdsInOrder.indexOf(playerId)
+        val updatedPlayers = activePlayerIdsInOrder.drop(index + 1) + activePlayerIdsInOrder.take(index)
+
+        return BettingRoundState(
+            currentBet = amount,
+            contributions = updatedContributions,
+            playersPendingAction = updatedPlayers,
+            lastRaiseSize = amount,
+        )
+    }
 }
