@@ -873,6 +873,4 @@ class BettingRulesTest {
         assertFalse(BettingRules.canFold(round, "Alice"))
     }
 
-
-
 }

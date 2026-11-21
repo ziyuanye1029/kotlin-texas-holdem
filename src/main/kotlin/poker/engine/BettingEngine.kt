@@ -56,7 +56,7 @@ object BettingEngine {
             "Active player list cannot have duplicates"
         }
 
-        require(playerId in activePlayerIdsInOrder.toSet()) {
+        require(playerId in activePlayerIdsInOrder) {
             "Active player list does not contain current player"
         }
 
@@ -73,6 +73,41 @@ object BettingEngine {
             contributions = updatedContributions,
             playersPendingAction = updatedPlayers,
             lastRaiseSize = amount,
+        )
+    }
+
+    fun applyRaise(
+        state: BettingRoundState,
+        playerId: String,
+        toAmount: Int,
+        activePlayerIdsInOrder: List<String>
+    ): BettingRoundState {
+        require(BettingRules.canRaise(state = state, playerId = playerId, toAmount = toAmount)) {
+            "Current player cannot raise to this amount"
+        }
+
+        require(activePlayerIdsInOrder.toSet().size == activePlayerIdsInOrder.size) {
+            "Active player list cannot have duplicates"
+        }
+
+        require(playerId in activePlayerIdsInOrder) {
+            "Active player list does not contain current player"
+        }
+
+        require(activePlayerIdsInOrder.all { it in state.contributions }) {
+            "Active players must exist in contributions"
+        }
+
+        val updatedContributions = state.contributions + (playerId to toAmount)
+        val updatedLastRaiseSize = toAmount - state.currentBet
+        val index = activePlayerIdsInOrder.indexOf(playerId)
+        val updatedPlayersPendingAction = activePlayerIdsInOrder.drop(index + 1) + activePlayerIdsInOrder.take(index)
+
+        return BettingRoundState(
+            currentBet = toAmount,
+            contributions = updatedContributions,
+            playersPendingAction = updatedPlayersPendingAction,
+            lastRaiseSize = updatedLastRaiseSize
         )
     }
 }

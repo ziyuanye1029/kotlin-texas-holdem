@@ -792,4 +792,398 @@ class BettingEngineTest {
     }
 
 
+    /**
+     * applyRaise — TC01: Valid minimum RAISE updates betting state
+     *
+     * Case:
+     * - Alice previously bet 100 chips.
+     * - Bob raised to 300 chips.
+     * - Alice raises to 500 chips.
+     * - Bob must respond to Alice's raise.
+     *
+     * Given (Input):
+     * - currentBet = 300
+     * - contributions = {Alice=100, Bob=300}
+     * - playersPendingAction = [Alice]
+     * - lastRaiseSize = 200
+     * - activePlayerIdsInOrder = [Alice, Bob]
+     * - toAmount = 500
+     *
+     * When:
+     * - BettingEngine.applyRaise(
+     *       state, "Alice", 500, activePlayerIdsInOrder
+     *   )
+     *
+     * Then (Expected Output):
+     * - currentBet = 500
+     * - contributions = {Alice=500, Bob=300}
+     * - lastRaiseSize = 200
+     * - playersPendingAction = [Bob]
+     * - currentPlayerId = "Bob"
+     * - Original state remains unchanged
+     */
+    @Test
+    fun applyRaiseUpdatesBetAndReopensAction() {
+        // Arrange: Create a state where Alice can raise
+        val state = BettingRoundState(
+            currentBet = 300,
+            contributions = mapOf("Alice" to 100, "Bob" to 300),
+            playersPendingAction = listOf("Alice"),
+            lastRaiseSize = 200
+        )
+
+        // Act: Alice raises to 500
+        val activePlayersInOrder = listOf("Alice", "Bob")
+        val updatedState = BettingEngine.applyRaise(state = state, playerId = "Alice", toAmount = 500, activePlayerIdsInOrder = activePlayersInOrder)
+
+        // Assert: Verify new contribution, raise size,
+        //         action queue, and original state
+        assertEquals(500, updatedState.currentBet)
+        assertEquals(mapOf("Alice" to 500, "Bob" to 300), updatedState.contributions)
+        assertEquals(listOf("Bob"), updatedState.playersPendingAction)
+        assertEquals(200, updatedState.lastRaiseSize)
+        assertEquals("Bob", updatedState.currentPlayerId)
+
+        assertEquals(300, state.currentBet)
+        assertEquals(mapOf("Alice" to 100, "Bob" to 300), state.contributions)
+        assertEquals(listOf("Alice"), state.playersPendingAction)
+        assertEquals(200, state.lastRaiseSize)
+    }
+
+
+    /**
+     * applyRaise — TC02: RAISE above minimum updates lastRaiseSize
+     *
+     * Case:
+     * - Alice previously bet 100 chips.
+     * - Bob raised to 300 chips.
+     * - Alice raises to 700 chips, above the minimum raise-to amount of 500.
+     * - Bob must respond to Alice's raise.
+     *
+     * Given (Input):
+     * - currentBet = 300
+     * - contributions = {Alice=100, Bob=300}
+     * - playersPendingAction = [Alice]
+     * - lastRaiseSize = 200
+     * - activePlayerIdsInOrder = [Alice, Bob]
+     * - toAmount = 700
+     *
+     * When:
+     * - BettingEngine.applyRaise(
+     *       state, "Alice", 700, activePlayerIdsInOrder
+     *   )
+     *
+     * Then (Expected Output):
+     * - currentBet = 700
+     * - contributions = {Alice=700, Bob=300}
+     * - lastRaiseSize = 400 (700 - 300)
+     * - playersPendingAction = [Bob]
+     * - currentPlayerId = "Bob"
+     * - Original state remains unchanged
+     */
+    @Test
+    fun applyRaiseAboveMinimumUpdatesLastRaiseSize() {
+        // Arrange: Create a state where Alice can raise
+        val state = BettingRoundState(
+            currentBet = 300,
+            contributions = mapOf("Alice" to 100, "Bob" to 300),
+            playersPendingAction = listOf("Alice"),
+            lastRaiseSize = 200
+        )
+
+        // Act: Alice raises to 700
+        val activePlayersInOrder = listOf("Alice", "Bob")
+        val updatedState = BettingEngine.applyRaise(state = state, playerId = "Alice", toAmount = 700, activePlayerIdsInOrder = activePlayersInOrder)
+
+        // Assert: Verify bet amount, contribution,
+        //         lastRaiseSize, action queue, and immutability
+        assertEquals(700, updatedState.currentBet)
+        assertEquals(mapOf("Alice" to 700, "Bob" to 300), updatedState.contributions)
+        assertEquals(listOf("Bob"), updatedState.playersPendingAction)
+        assertEquals(400, updatedState.lastRaiseSize)
+        assertEquals("Bob", updatedState.currentPlayerId)
+
+        assertEquals(300, state.currentBet)
+        assertEquals(mapOf("Alice" to 100, "Bob" to 300), state.contributions)
+        assertEquals(listOf("Alice"), state.playersPendingAction)
+        assertEquals(200, state.lastRaiseSize)
+    }
+
+
+    /**
+     * applyRaise — TC03: Last player raises and action wraps around
+     *
+     * Case:
+     * - Charlie bets 100 chips.
+     * - Alice and Bob have already called 100.
+     * - David is the last player waiting to act.
+     * - David raises to 300 chips.
+     * - Charlie, Alice, and Bob must respond to the raise.
+     *
+     * Given (Input):
+     * - currentBet = 100
+     * - contributions = {Alice=100, Bob=100, Charlie=100, David=0}
+     * - playersPendingAction = [David]
+     * - lastRaiseSize = 100
+     * - activePlayerIdsInOrder = [Alice, Bob, Charlie, David]
+     * - toAmount = 300
+     *
+     * When:
+     * - BettingEngine.applyRaise(
+     *       state, "David", 300, activePlayerIdsInOrder
+     *   )
+     *
+     * Then (Expected Output):
+     * - currentBet = 300
+     * - contributions = {Alice=100, Bob=100, Charlie=100, David=300}
+     * - lastRaiseSize = 200
+     * - playersPendingAction = [Alice, Bob, Charlie]
+     * - currentPlayerId = "Alice"
+     * - Original state remains unchanged
+     */
+    @Test
+    fun applyRaiseByLastPlayerWrapsActionOrder() {
+        // Arrange: Create a state where David is the last pending player
+        val state = BettingRoundState(
+            currentBet = 100,
+            contributions = mapOf("Alice" to 100, "Bob" to 100, "Charlie" to 100, "David" to 0),
+            playersPendingAction = listOf("David"),
+            lastRaiseSize = 100
+        )
+
+        // Act: David raises to 300
+        val activePlayersInOrder = listOf("Alice", "Bob", "Charlie", "David")
+        val updatedState = BettingEngine.applyRaise(state = state, playerId = "David", toAmount = 300, activePlayerIdsInOrder = activePlayersInOrder)
+
+
+        // Assert: Verify the updated state, circular action order,
+        //         and original state
+        assertEquals(300, updatedState.currentBet)
+        assertEquals(mapOf("Alice" to 100, "Bob" to 100, "Charlie" to 100, "David" to 300), updatedState.contributions)
+        assertEquals(listOf("Alice", "Bob", "Charlie"), updatedState.playersPendingAction)
+        assertEquals(200, updatedState.lastRaiseSize)
+        assertEquals("Alice", updatedState.currentPlayerId)
+
+        assertEquals(100, state.currentBet)
+        assertEquals(mapOf("Alice" to 100, "Bob" to 100, "Charlie" to 100, "David" to 0), state.contributions)
+        assertEquals(listOf("David"), state.playersPendingAction)
+        assertEquals(100, state.lastRaiseSize)
+    }
+
+
+    /**
+     * applyRaise — TC04: Reject a raise below the minimum
+     *
+     * Case:
+     * - Alice previously bet 100 chips.
+     * - Bob raised to 300 chips.
+     * - Alice attempts to raise to 400 chips.
+     * - The minimum legal raise-to amount is 500.
+     *
+     * Given (Input):
+     * - currentBet = 300
+     * - contributions = {Alice=100, Bob=300}
+     * - playersPendingAction = [Alice]
+     * - lastRaiseSize = 200
+     * - activePlayerIdsInOrder = [Alice, Bob]
+     * - toAmount = 400
+     *
+     * When:
+     * - BettingEngine.applyRaise(
+     *       state, "Alice", 400, activePlayerIdsInOrder
+     *   )
+     *
+     * Then (Expected Output):
+     * - Throws IllegalArgumentException
+     * - Original BettingRoundState remains unchanged:
+     *   - currentBet = 300
+     *   - contributions = {Alice=100, Bob=300}
+     *   - playersPendingAction = [Alice]
+     *   - lastRaiseSize = 200
+     */
+    @Test
+    fun applyRaiseRejectsBelowMinimum() {
+        // Arrange: Create a state where minimum raise-to is 500
+        val state = BettingRoundState(
+            currentBet = 300,
+            contributions = mapOf("Alice" to 100, "Bob" to 300),
+            playersPendingAction = listOf("Alice"),
+            lastRaiseSize = 200
+        )
+
+        // Act & Assert: Attempt to raise to only 400
+        val activePlayersInOrder = listOf("Alice", "Bob")
+        assertFailsWith<IllegalArgumentException> {
+            BettingEngine.applyRaise(state = state, playerId = "Alice", toAmount = 400, activePlayerIdsInOrder = activePlayersInOrder)
+        }
+
+        // Assert: Original state remains unchanged
+        assertEquals(300, state.currentBet)
+        assertEquals(mapOf("Alice" to 100, "Bob" to 300), state.contributions)
+        assertEquals(listOf("Alice"), state.playersPendingAction)
+        assertEquals(200, state.lastRaiseSize)
+    }
+
+    /**
+     * applyRaise — TC05: Reject RAISE out of turn
+     *
+     * Case:
+     * - Charlie previously bet 100 chips.
+     * - Alice and Bob both need to respond.
+     * - Alice is the current player.
+     * - Bob attempts to RAISE TO 300 before Alice acts.
+     *
+     * Given (Input):
+     * - currentBet = 100
+     * - contributions = {Alice=0, Bob=0, Charlie=100}
+     * - playersPendingAction = [Alice, Bob]
+     * - lastRaiseSize = 100
+     * - activePlayerIdsInOrder = [Alice, Bob, Charlie]
+     * - toAmount = 300
+     *
+     * When:
+     * - BettingEngine.applyRaise(
+     *       state, "Bob", 300, activePlayerIdsInOrder
+     *   )
+     *
+     * Then (Expected Output):
+     * - Throws IllegalArgumentException
+     * - Original BettingRoundState remains unchanged
+     */
+    @Test
+    fun applyRaiseRejectsOutOfTurn() {
+        // Arrange: Create a state where Alice must act before Bob
+        val state = BettingRoundState(
+            currentBet = 100,
+            contributions = mapOf("Alice" to 0, "Bob" to 0, "Charlie" to 100),
+            playersPendingAction = listOf("Alice", "Bob"),
+            lastRaiseSize = 100
+        )
+
+        // Act & Assert: Bob attempts to raise out of turn
+        val activePlayersInOrder = listOf("Alice", "Bob", "Charlie")
+        assertFailsWith<IllegalArgumentException> {
+            BettingEngine.applyRaise(state = state, playerId = "Bob", toAmount = 300, activePlayerIdsInOrder = activePlayersInOrder)
+        }
+
+        // Assert: Original state remains unchanged
+        assertEquals(100, state.currentBet)
+        assertEquals(mapOf("Alice" to 0, "Bob" to 0, "Charlie" to 100), state.contributions)
+        assertEquals(listOf("Alice", "Bob"), state.playersPendingAction)
+        assertEquals(100, state.lastRaiseSize)
+    }
+
+
+    /**
+     * applyRaise — TC06: Reject duplicate active player IDs
+     *
+     * Case:
+     * - Alice is the current player.
+     * - Bob has already raised to 300 chips.
+     * - Alice attempts a legal RAISE TO 500.
+     * - The active player list incorrectly contains Bob twice.
+     *
+     * Given (Input):
+     * - currentBet = 300
+     * - contributions = {Alice=100, Bob=300}
+     * - playersPendingAction = [Alice]
+     * - lastRaiseSize = 200
+     * - activePlayerIdsInOrder = [Alice, Bob, Bob]
+     * - toAmount = 500
+     *
+     * When:
+     * - BettingEngine.applyRaise(
+     *       state, "Alice", 500, activePlayerIdsInOrder
+     *   )
+     *
+     * Then (Expected Output):
+     * - Throws IllegalArgumentException
+     * - Original BettingRoundState remains unchanged
+     */
+    @Test
+    fun applyRaiseRejectsDuplicateActivePlayers() {
+        // Arrange: Create a state where Alice can legally raise
+        val state = BettingRoundState(
+            currentBet = 300,
+            contributions = mapOf("Alice" to 100, "Bob" to 300),
+            playersPendingAction = listOf("Alice"),
+            lastRaiseSize = 200
+        )
+
+        // Act & Assert: Raise with duplicate active player IDs
+        val activePlayersInOrder = listOf("Alice", "Bob", "Bob")
+        assertFailsWith<IllegalArgumentException> {
+            BettingEngine.applyRaise(state = state, playerId = "Alice", toAmount = 500, activePlayerIdsInOrder = activePlayersInOrder)
+        }
+
+        // Assert: Original state remains unchanged
+        assertEquals(300, state.currentBet)
+        assertEquals(mapOf("Alice" to 100, "Bob" to 300), state.contributions)
+        assertEquals(listOf("Alice"), state.playersPendingAction)
+        assertEquals(200, state.lastRaiseSize)
+    }
+
+
+    /**
+     * applyRaise — TC07: Reject invalid active player lists
+     *
+     * Case:
+     * - Alice is the current player.
+     * - Bob has already raised to 300 chips.
+     * - Alice attempts a legal RAISE TO 500.
+     * - The active player list is invalid.
+     *
+     * Given (Input):
+     * - currentBet = 300
+     * - contributions = {Alice=100, Bob=300}
+     * - playersPendingAction = [Alice]
+     * - lastRaiseSize = 200
+     * - toAmount = 500
+     *
+     * Scenario A:
+     * - activePlayerIdsInOrder = [Bob]
+     * - Alice is missing from the active player list.
+     *
+     * Scenario B:
+     * - activePlayerIdsInOrder = [Alice, Bob, Charlie]
+     * - Charlie does not exist in contributions.
+     *
+     * When:
+     * - BettingEngine.applyRaise(
+     *       state, "Alice", 500, activePlayerIdsInOrder
+     *   )
+     *
+     * Then (Expected Output):
+     * - Both scenarios throw IllegalArgumentException.
+     * - Original BettingRoundState remains unchanged.
+     */
+    @Test
+    fun applyRaiseRejectsInvalidActivePlayerLists() {
+        // Arrange: Create a valid betting round
+        val state = BettingRoundState(
+            currentBet = 300,
+            contributions = mapOf("Alice" to 100, "Bob" to 300),
+            playersPendingAction = listOf("Alice"),
+            lastRaiseSize = 200
+        )
+
+        // Act & Assert A: Reject list missing the current player
+        val activePlayersInOrder = listOf("Bob")
+        assertFailsWith<IllegalArgumentException> {
+            BettingEngine.applyRaise(state = state, playerId = "Alice", toAmount = 500, activePlayerIdsInOrder = activePlayersInOrder)
+        }
+
+        // Act & Assert B: Reject list containing an unknown player
+        val activePlayersInOrder2 = listOf("Alice", "Bob", "Charlie")
+        assertFailsWith<IllegalArgumentException> {
+            BettingEngine.applyRaise(state = state, playerId = "Alice", toAmount = 500, activePlayerIdsInOrder = activePlayersInOrder2)
+        }
+
+        // Assert: Original state remains unchanged
+        assertEquals(300, state.currentBet)
+        assertEquals(mapOf("Alice" to 100, "Bob" to 300), state.contributions)
+        assertEquals(listOf("Alice"), state.playersPendingAction)
+        assertEquals(200, state.lastRaiseSize)
+    }
+
 }
