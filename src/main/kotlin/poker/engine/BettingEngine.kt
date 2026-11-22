@@ -72,7 +72,7 @@ object BettingEngine {
             currentBet = amount,
             contributions = updatedContributions,
             playersPendingAction = updatedPlayers,
-            lastRaiseSize = amount,
+            lastRaiseSize = amount
         )
     }
 
