@@ -30,7 +30,7 @@ M4.5 connects the existing hand-level `GameEngine` (M3) to the immutable betting
 ### 1.2 Intended control flow
 
 ```text
-Player → GameEngine.applyAction(playerId, BettingAction)
+Player → GameEngine.applyAction(BettingAction)
              │
              ├─ validate phase, player, turn, betting rules, affordability
              ├─ dispatch to existing BettingEngine.applyXXX(...) [pure]

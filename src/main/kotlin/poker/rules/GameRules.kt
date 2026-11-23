@@ -17,7 +17,7 @@ object GameRules {
             GamePhase.FLOP -> 3
             GamePhase.TURN -> 1
             GamePhase.RIVER -> 1
-            GamePhase.SHOWDOWN -> 0
+            GamePhase.SHOWDOWN, GamePhase.HAND_COMPLETE -> 0
         }
     }
 }
