@@ -8,6 +8,7 @@ data class GameState(
     val dealerPlayerId: String,
     val bettingRoundState: BettingRoundState?
 ) {
+
     init {
         // state-invariant check
         val playerIds = players.map { it.id }

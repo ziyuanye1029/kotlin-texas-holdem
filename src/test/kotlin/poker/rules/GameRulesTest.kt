@@ -22,10 +22,17 @@ class GameRulesTest {
             PlayerState("Bob", 1000)
         )
         val gameState = GameState(
-            GamePhase.PREFLOP,
-            players,
-            emptyList(),
-            200
+            phase = GamePhase.PREFLOP,
+            players = players,
+            communityCards = emptyList(),
+            pot = 200,
+            dealerPlayerId = "Alice",
+            bettingRoundState = BettingRoundState(
+                currentBet = 0,
+                contributions = mapOf("Alice" to 0, "Bob" to 0),
+                playersPendingAction = listOf("Bob", "Alice"),
+                lastRaiseSize = 0
+            )
         )
 
         assertTrue(GameRules.canAdvance(gameState))
@@ -48,10 +55,17 @@ class GameRulesTest {
             Card(Suit.DIAMONDS, Rank.SEVEN)
         )
         val flopState = GameState(
-            GamePhase.FLOP,
-            players,
-            cards,
-            200
+            phase = GamePhase.FLOP,
+            players = players,
+            communityCards = cards,
+            pot = 200,
+            dealerPlayerId = "Alice",
+            bettingRoundState = BettingRoundState(
+                currentBet = 0,
+                contributions = mapOf("Alice" to 0, "Bob" to 0),
+                playersPendingAction = emptyList(),
+                lastRaiseSize = 0
+            )
         )
 
         assertTrue(GameRules.canAdvance(flopState))
@@ -59,10 +73,17 @@ class GameRulesTest {
         // turn state
         val turnCards = cards + Card(Suit.CLUBS, Rank.ACE)
         val turnState = GameState(
-            GamePhase.TURN,
-            players,
-            turnCards,
-            200
+            phase = GamePhase.TURN,
+            players = players,
+            communityCards = turnCards,
+            pot = 200,
+            dealerPlayerId = "Alice",
+            bettingRoundState = BettingRoundState(
+                currentBet = 0,
+                contributions = mapOf("Alice" to 0, "Bob" to 0),
+                playersPendingAction = emptyList(),
+                lastRaiseSize = 0
+            )
         )
 
         assertTrue(GameRules.canAdvance(turnState))
@@ -70,10 +91,17 @@ class GameRulesTest {
         // river state
         val riverCards = turnCards + Card(Suit.CLUBS, Rank.JACK)
         val riverState = GameState(
-            GamePhase.RIVER,
-            players,
-            riverCards,
-            200
+            phase = GamePhase.RIVER,
+            players = players,
+            communityCards = riverCards,
+            pot = 200,
+            dealerPlayerId = "Alice",
+            bettingRoundState = BettingRoundState(
+                currentBet = 0,
+                contributions = mapOf("Alice" to 0, "Bob" to 0),
+                playersPendingAction = emptyList(),
+                lastRaiseSize = 0
+            )
         )
 
         assertTrue(GameRules.canAdvance(riverState))
@@ -97,14 +125,38 @@ class GameRulesTest {
              Card(Suit.CLUBS, Rank.JACK)
          )
          val showdownState = GameState(
-             GamePhase.SHOWDOWN,
-             players,
-             cards,
-             200
+             phase = GamePhase.SHOWDOWN,
+             players = players,
+             communityCards = cards,
+             pot = 200,
+             dealerPlayerId = "Alice",
+             bettingRoundState = null
          )
 
          assertFalse(GameRules.canAdvance(showdownState))
      }
+
+    /** TC03b — Cannot advance from HAND_COMPLETE:
+     * Create a valid HAND_COMPLETE GameState.
+     * Verify canAdvance() returns false.
+     */
+    @Test
+    fun cannotAdvanceFromHandComplete() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 1000)
+        )
+        val handCompleteState = GameState(
+            phase = GamePhase.HAND_COMPLETE,
+            players = players,
+            communityCards = emptyList(),
+            pot = 200,
+            dealerPlayerId = "Alice",
+            bettingRoundState = null
+        )
+
+        assertFalse(GameRules.canAdvance(handCompleteState))
+    }
 
     /** PART B — nextPhase()
      *

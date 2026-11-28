@@ -20,7 +20,14 @@ class GameStateTest {
             GamePhase.PREFLOP,
             players,
             emptyList(),
-            200
+            200,
+            dealerPlayerId = "Alice",
+            bettingRoundState = BettingRoundState(
+                currentBet = 0,
+                contributions = mapOf("Alice" to 0, "Bob" to 0),
+                playersPendingAction = listOf("Alice"),
+                lastRaiseSize = 0
+            )
         )
 
         assertEquals(GamePhase.PREFLOP, gameState.phase)
@@ -48,7 +55,14 @@ class GameStateTest {
             GamePhase.FLOP,
             players,
             cards,
-            200
+            200,
+            dealerPlayerId = "Alice",
+            bettingRoundState = BettingRoundState(
+                currentBet = 100,
+                contributions = mapOf("Alice" to 100, "Bob" to 100),
+                playersPendingAction = emptyList(),
+                lastRaiseSize = 100
+            )
         )
 
         assertEquals(GamePhase.FLOP, gameState.phase)
@@ -77,7 +91,14 @@ class GameStateTest {
             GamePhase.TURN,
             players,
             cards,
-            200
+            200,
+            dealerPlayerId = "Alice",
+            bettingRoundState = BettingRoundState(
+                currentBet = 100,
+                contributions = mapOf("Alice" to 100, "Bob" to 100),
+                playersPendingAction = emptyList(),
+                lastRaiseSize = 100
+            )
         )
 
         assertEquals(GamePhase.TURN, gameState.phase)
@@ -108,13 +129,20 @@ class GameStateTest {
             GamePhase.RIVER,
             players,
             cards,
-            200
+            400,
+            dealerPlayerId = "Alice",
+            bettingRoundState = BettingRoundState(
+                currentBet = 100,
+                contributions = mapOf("Alice" to 100, "Bob" to 100),
+                playersPendingAction = emptyList(),
+                lastRaiseSize = 100
+            )
         )
 
         assertEquals(GamePhase.RIVER, gameState.phase)
         assertEquals(players, gameState.players)
         assertEquals(cards, gameState.communityCards)
-        assertEquals(200, gameState.pot)
+        assertEquals(400, gameState.pot)
     }
 
     /** TC05 — Valid SHOWDOWN state:
@@ -138,13 +166,15 @@ class GameStateTest {
             GamePhase.SHOWDOWN,
             players,
             cards,
-            200
+            600,
+            dealerPlayerId = "Alice",
+            bettingRoundState = null
         )
 
         assertEquals(GamePhase.SHOWDOWN, gameState.phase)
         assertEquals(players, gameState.players)
         assertEquals(cards, gameState.communityCards)
-        assertEquals(200, gameState.pot)
+        assertEquals(600, gameState.pot)
     }
 
     /** TC06 — Invalid community card count:
@@ -167,7 +197,14 @@ class GameStateTest {
                 GamePhase.FLOP,
                 players,
                 cards,
-                200
+                200,
+                dealerPlayerId = "Alice",
+                bettingRoundState = BettingRoundState(
+                    currentBet = 100,
+                    contributions = mapOf("Alice" to 100, "Bob" to 100),
+                    playersPendingAction = emptyList(),
+                    lastRaiseSize = 100
+                )
             )
         }
     }
@@ -194,7 +231,14 @@ class GameStateTest {
                 GamePhase.FLOP,
                 players,
                 cards,
-                -200
+                -200,
+                dealerPlayerId = "Alice",
+                bettingRoundState = BettingRoundState(
+                    currentBet = 100,
+                    contributions = mapOf("Alice" to 100, "Bob" to 100),
+                    playersPendingAction = emptyList(),
+                    lastRaiseSize = 100
+                )
             )
         }
     }
@@ -221,7 +265,14 @@ class GameStateTest {
                 GamePhase.TURN,
                 players,
                 cards,
-                200
+                200,
+                dealerPlayerId = "Alice",
+                bettingRoundState = BettingRoundState(
+                    currentBet = 100,
+                    contributions = mapOf("Alice" to 100, "Bob" to 100),
+                    playersPendingAction = emptyList(),
+                    lastRaiseSize = 100
+                )
             )
         }
     }
@@ -247,7 +298,14 @@ class GameStateTest {
                 GamePhase.FLOP,
                 players,
                 cards,
-                200
+                200,
+                dealerPlayerId = "Alice",
+                bettingRoundState = BettingRoundState(
+                    currentBet = 100,
+                    contributions = mapOf("Alice" to 100, "Bob" to 100),
+                    playersPendingAction = emptyList(),
+                    lastRaiseSize = 100
+                )
             )
         }
     }
@@ -282,7 +340,14 @@ class GameStateTest {
                 GamePhase.FLOP,
                 players,
                 cards,
-                200
+                200,
+                dealerPlayerId = "Alice",
+                bettingRoundState = BettingRoundState(
+                    currentBet = 100,
+                    contributions = mapOf("Alice" to 100, "Bob" to 100),
+                    playersPendingAction = emptyList(),
+                    lastRaiseSize = 100
+                )
             )
         }
     }
@@ -317,7 +382,14 @@ class GameStateTest {
                 GamePhase.FLOP,
                 players,
                 cards,
-                200
+                200,
+                dealerPlayerId = "Alice",
+                bettingRoundState = BettingRoundState(
+                    currentBet = 100,
+                    contributions = mapOf("Alice" to 100, "Bob" to 100),
+                    playersPendingAction = emptyList(),
+                    lastRaiseSize = 100
+                )
             )
         }
     }
@@ -344,7 +416,14 @@ class GameStateTest {
             GamePhase.PREFLOP,
             players,
             emptyList(),
-            200
+            200,
+            dealerPlayerId = "Alice",
+            bettingRoundState = BettingRoundState(
+                currentBet = 100,
+                contributions = mapOf("Alice" to 100, "Bob" to 100),
+                playersPendingAction = emptyList(),
+                lastRaiseSize = 100
+            )
         )
         val gameStateCopy = gameState.copy(phase = GamePhase.FLOP, communityCards = cards)
 

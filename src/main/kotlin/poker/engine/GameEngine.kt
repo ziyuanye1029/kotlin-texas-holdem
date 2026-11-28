@@ -31,12 +31,21 @@ class GameEngine (players: List<PlayerState>) {
         // Deal 2 Cards to Each Player
         val dealtPlayers = players.map { player -> player.copy(holeCards = localDeck.draw(2)) }
 
+        val dealerPlayerId = players.first().id
+
         // Construct PREFLOP GameState
         val preflopState = GameState(
             phase = GamePhase.PREFLOP,
             players = dealtPlayers,
             communityCards = emptyList(),
-            pot = 0
+            pot = 0,
+            dealerPlayerId = dealerPlayerId,
+            bettingRoundState = BettingRoundState(
+                currentBet = 0,
+                contributions = dealtPlayers.associate { it.id to 0},
+                playersPendingAction = buildActionOrder(dealtPlayers, dealerPlayerId),
+                lastRaiseSize = 0
+            )
         )
 
         // Commit currentState & deck
@@ -85,10 +94,26 @@ class GameEngine (players: List<PlayerState>) {
             phase = toPhase,
             players = state.players,
             communityCards = state.communityCards + nextDeck.draw(cardsNeeded),
-            pot = state.pot
+            pot = state.pot,
+            dealerPlayerId = state.dealerPlayerId,
+            bettingRoundState = when(toPhase) {
+                GamePhase.HAND_COMPLETE, GamePhase.SHOWDOWN -> null
+                else -> BettingRoundState(
+                    currentBet = 0,
+                    contributions = state.players.associate { it.id to 0},
+                    playersPendingAction = buildActionOrder(state.players, state.dealerPlayerId),
+                    lastRaiseSize = 0
+                )
+            }
         )
         deck = nextDeck
         currentState = nextState
+    }
+
+    private fun buildActionOrder(players: List<PlayerState>, dealerPlayerId: String): List<String> {
+        val dealerIndex = players.indexOfFirst { it.id == dealerPlayerId }
+        val orderedPlayers = players.drop(dealerIndex + 1) + players.take(dealerIndex + 1)
+        return orderedPlayers.filter { !it.hasFolded && it.chips > 0 }.map { it.id }
     }
 
 }

@@ -5,7 +5,7 @@ import poker.model.GameState
 
 object GameRules {
 
-    fun canAdvance(gameState: GameState): Boolean = gameState.phase != GamePhase.SHOWDOWN
+    fun canAdvance(gameState: GameState): Boolean = gameState.phase != GamePhase.SHOWDOWN && gameState.phase != GamePhase.HAND_COMPLETE
 
     fun nextPhase(phase: GamePhase): GamePhase = phase.next()
 
