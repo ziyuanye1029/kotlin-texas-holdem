@@ -68,14 +68,18 @@ class GameEngine (players: List<PlayerState>) {
 
         val gameView = GameView(
             phase = state.phase,
-            players = state.players.map { player -> PlayerView(
-                id = player.id,
-                chips = player.chips,
-                holeCards = if (player.id == playerId) player.holeCards else null,
-                hasFolded = player.hasFolded
-            ) },
+            players = state.players.map { player ->
+                PlayerView(
+                    id = player.id,
+                    chips = player.chips,
+                    holeCards = if (player.id == playerId) player.holeCards else null,
+                    hasFolded = player.hasFolded
+                )
+            },
             communityCards = state.communityCards,
-            pot = state.pot
+            pot = state.pot,
+            dealerPlayerId = state.dealerPlayerId,
+            bettingRoundState = state.bettingRoundState
         )
 
         return gameView

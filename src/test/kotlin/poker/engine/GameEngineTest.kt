@@ -649,4 +649,147 @@ class GameEngineTest {
         }
     }
 
+    /**
+     * PART C — Betting Round Initialization
+     *
+     * TC01 — startGame sets dealer to first player:
+     * Create a GameEngine with Alice and Bob.
+     * Call startGame().
+     * Verify dealerPlayerId in the view is Alice.
+     */
+    @Test
+    fun startGameSetsDealerToFirstPlayer() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+        val aliceNewView = gameEngine.getViewFor("Alice")
+
+        assertEquals("Alice", aliceNewView.dealerPlayerId)
+    }
+
+    /**
+     * TC02 — startGame initializes bettingRoundState correctly:
+     * Create a GameEngine with Alice and Bob.
+     * Call startGame().
+     * Verify bettingRoundState is non-null.
+     * Verify currentBet == 0.
+     * Verify contributions contains all players with value 0.
+     * Verify lastRaiseSize == 0.
+     */
+    @Test
+    fun startGameInitializesBettingRoundState() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+        val aliceNewView = gameEngine.getViewFor("Alice")
+
+        assertNotNull( aliceNewView.bettingRoundState)
+        val bettingRoundState = assertNotNull(aliceNewView.bettingRoundState)
+        assertEquals( 0, bettingRoundState.currentBet)
+        assertEquals( 0, bettingRoundState.lastRaiseSize)
+        assertEquals(setOf("Alice", "Bob"), bettingRoundState.contributions.keys)
+        bettingRoundState.contributions.forEach { _, i -> assertEquals(0, i) }
+    }
+
+    /**
+     * TC03 — startGame sets playersPendingAction in dealer-left order:
+     * Create a GameEngine with Alice (dealer), Bob, and Charlie.
+     * Call startGame().
+     * Verify playersPendingAction is [Bob, Charlie, Alice].
+     */
+    @Test
+    fun startGameSetsPendingActionInDealerLeftOrder() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700),
+            PlayerState("Charlie", 800)
+        )
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+        val bettingRound = assertNotNull(gameEngine.getViewFor("Alice").bettingRoundState)
+
+        assertEquals(listOf("Bob", "Charlie", "Alice"), bettingRound.playersPendingAction)
+    }
+
+    /**
+     * TC04 — advancePhase carries dealerPlayerId forward:
+     * Create a GameEngine with Alice and Bob.
+     * Call startGame() then advancePhase() to FLOP.
+     * Verify dealerPlayerId is still Alice after the transition.
+     */
+    @Test
+    fun advancePhaseCarriesDealerForward() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+        gameEngine.advancePhase()
+
+        assertEquals("Alice", gameEngine.getViewFor("Alice").dealerPlayerId)
+    }
+
+    /**
+     * TC05 — advancePhase creates a fresh zeroed bettingRoundState on each street:
+     * Create a GameEngine with Alice and Bob.
+     * Call startGame().
+     * Advance to FLOP, TURN, and RIVER.
+     * After each transition verify bettingRoundState is non-null,
+     * currentBet == 0, all contributions == 0, and lastRaiseSize == 0.
+     */
+    @Test
+    fun advancePhaseCreatesFreshBettingRoundState() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+
+        listOf(GamePhase.FLOP, GamePhase.TURN, GamePhase.RIVER).forEach { expectedPhase ->
+            gameEngine.advancePhase()
+            val view = gameEngine.getViewFor("Alice")
+            val bettingRound = assertNotNull(view.bettingRoundState)
+
+            assertEquals(expectedPhase, view.phase)
+            assertEquals(0, bettingRound.currentBet)
+            assertEquals(0, bettingRound.lastRaiseSize)
+            bettingRound.contributions.forEach { _, value -> assertEquals(0, value) }
+        }
+    }
+
+    /**
+     * TC06 — advancePhase sets bettingRoundState to null at SHOWDOWN:
+     * Create a GameEngine with Alice and Bob.
+     * Call startGame() then advance through all streets to SHOWDOWN.
+     * Verify bettingRoundState is null.
+     */
+    @Test
+    fun advancePhaseSetsBettingRoundStateNullAtShowdown() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+        val gameEngine = GameEngine(players)
+        gameEngine.startGame()
+        repeat(4) { gameEngine.advancePhase() }
+        val view = gameEngine.getViewFor("Alice")
+
+        assertEquals(GamePhase.SHOWDOWN, view.phase)
+        assertNull(view.bettingRoundState)
+    }
+
 }
