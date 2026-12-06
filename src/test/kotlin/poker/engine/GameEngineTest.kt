@@ -24,7 +24,7 @@ class GameEngineTest {
             PlayerState("Bob", 800)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
         val gameView = gameEngine.getViewFor("Alice")
 
@@ -45,7 +45,7 @@ class GameEngineTest {
             PlayerState("Bob", 800)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
         val gameViewAlice = gameEngine.getViewFor("Alice")
         val gameViewBob = gameEngine.getViewFor("Bob")
@@ -77,7 +77,7 @@ class GameEngineTest {
             PlayerState("Donald", 1200),
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
 
         val allHoleCards: List<Card> = players.flatMap { player ->
@@ -102,7 +102,7 @@ class GameEngineTest {
             PlayerState("Alice", 1000)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         assertFailsWith<IllegalArgumentException> {
             gameEngine.startGame()
         }
@@ -127,7 +127,7 @@ class GameEngineTest {
             PlayerState("i", 1000)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
 
         players.forEach { player ->
@@ -162,7 +162,7 @@ class GameEngineTest {
             PlayerState("j", 1000)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         assertFailsWith<IllegalArgumentException> {
             gameEngine.startGame()
         }
@@ -180,7 +180,7 @@ class GameEngineTest {
             PlayerState("a", 700)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         assertFailsWith<IllegalArgumentException> {
             gameEngine.startGame()
         }
@@ -198,7 +198,7 @@ class GameEngineTest {
             PlayerState("b", 700)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
         assertFailsWith<IllegalStateException> {
             gameEngine.startGame()
@@ -220,7 +220,7 @@ class GameEngineTest {
             PlayerState("b", 700)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
 
         players.forEach { player ->
@@ -250,7 +250,7 @@ class GameEngineTest {
             PlayerState("b", 700)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
 
         assertFailsWith<IllegalStateException> {
             gameEngine.getViewFor("a")
@@ -269,7 +269,7 @@ class GameEngineTest {
             PlayerState("b", 700)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
 
         assertFailsWith<IllegalArgumentException> {
@@ -293,7 +293,7 @@ class GameEngineTest {
         )
 
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
 
         assertFailsWith<IllegalArgumentException> {
@@ -314,7 +314,7 @@ class GameEngineTest {
         )
 
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
 
         val aliceView = gameEngine.getViewFor("Alice")
@@ -336,7 +336,7 @@ class GameEngineTest {
         )
 
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
 
         val aliceView = gameEngine.getViewFor("Alice")
@@ -360,7 +360,7 @@ class GameEngineTest {
         )
 
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
 
         players.forEach { player ->
@@ -394,7 +394,7 @@ class GameEngineTest {
         )
 
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
         val aliceView = gameEngine.getViewFor("Alice")
         val bobView = gameEngine.getViewFor("Bob")
@@ -433,7 +433,7 @@ class GameEngineTest {
         )
 
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
         val aliceBeforeView = gameEngine.getViewFor("Alice")
         gameEngine.advancePhase()
@@ -475,7 +475,7 @@ class GameEngineTest {
         )
 
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
         gameEngine.advancePhase() // to flop
         val aliceFlopView = gameEngine.getViewFor("Alice")
@@ -517,7 +517,7 @@ class GameEngineTest {
         )
 
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
         gameEngine.advancePhase() // to flop
         gameEngine.advancePhase() // to turn
@@ -562,7 +562,7 @@ class GameEngineTest {
         )
 
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
         gameEngine.advancePhase() // to flop
         gameEngine.advancePhase() // to turn
@@ -604,7 +604,7 @@ class GameEngineTest {
         )
 
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
         gameEngine.advancePhase() // to flop
         gameEngine.advancePhase() // to turn
@@ -642,7 +642,7 @@ class GameEngineTest {
             PlayerState("Bob", 700)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
 
         assertFailsWith<IllegalStateException> {
             gameEngine.advancePhase()
@@ -664,7 +664,7 @@ class GameEngineTest {
             PlayerState("Bob", 700)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
         val aliceNewView = gameEngine.getViewFor("Alice")
 
@@ -687,7 +687,7 @@ class GameEngineTest {
             PlayerState("Bob", 700)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
         val aliceNewView = gameEngine.getViewFor("Alice")
 
@@ -713,7 +713,7 @@ class GameEngineTest {
             PlayerState("Charlie", 800)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
         val bettingRound = assertNotNull(gameEngine.getViewFor("Alice").bettingRoundState)
 
@@ -733,7 +733,7 @@ class GameEngineTest {
             PlayerState("Bob", 700)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
         gameEngine.advancePhase()
 
@@ -755,7 +755,7 @@ class GameEngineTest {
             PlayerState("Bob", 700)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
 
         listOf(GamePhase.FLOP, GamePhase.TURN, GamePhase.RIVER).forEach { expectedPhase ->
@@ -783,7 +783,7 @@ class GameEngineTest {
             PlayerState("Bob", 700)
         )
 
-        val gameEngine = GameEngine(players)
+        val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
         repeat(4) { gameEngine.advancePhase() }
         val view = gameEngine.getViewFor("Alice")
@@ -792,4 +792,333 @@ class GameEngineTest {
         assertNull(view.bettingRoundState)
     }
 
+    /**
+     * PART D — applyAction()
+     *
+     * TC01 — CHECK removes current player from pending queue:
+     * Start a game with Alice (dealer) and Bob.
+     * Bob checks (Bob acts first as dealer-left).
+     * Verify Bob is no longer in playersPendingAction.
+     * Verify pot and chips are unchanged.
+     */
+    @Test
+    fun checkRemovesPlayerFromPendingQueue() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+        val gameEngine = GameEngine(players, 10)
+        gameEngine.startGame()
+        val beforeView = gameEngine.getViewFor("Bob")
+
+        gameEngine.applyAction("Bob", BettingAction.Check("Bob"))
+        val afterView = gameEngine.getViewFor("Bob")
+
+        val bettingRound = assertNotNull(afterView.bettingRoundState)
+
+        assertFalse("Bob" in bettingRound.playersPendingAction)
+        assertEquals(beforeView.pot, afterView.pot)
+        assertEquals(beforeView.players.map { it.chips }, afterView.players.map { it.chips})
+    }
+
+    /*
+     * TC02 — FOLD sets hasFolded, pot and chips unchanged:
+     * Start a game with Alice (dealer) and Bob.
+     * Bob folds.
+     * Verify Bob's hasFolded is true.
+     * Verify pot is unchanged and Bob's chips are unchanged.
+     *
+     */
+    @Test
+    fun foldSetsHasFolded() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+        val gameEngine = GameEngine(players, 10)
+        gameEngine.startGame()
+        val beforeView = gameEngine.getViewFor("Bob")
+
+        gameEngine.applyAction("Bob", BettingAction.Fold("Bob"))
+        val afterView = gameEngine.getViewFor("Bob")
+
+        assertTrue(afterView.players.first { it.id == "Bob" }.hasFolded)
+        assertEquals(beforeView.pot, afterView.pot)
+        assertEquals(beforeView.players.map { it.chips }, afterView.players.map { it.chips})
+    }
+
+
+    /*
+     * TC03 — FOLD with one opponent remaining triggers HAND_COMPLETE:
+     * Start a game with Alice (dealer) and Bob.
+     * Bob folds.
+     * Verify phase is HAND_COMPLETE and bettingRoundState is null.
+     *
+     */
+    @Test
+    fun foldWithOneOpponentRemainingTriggersHandComplete() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+
+        val gameEngine = GameEngine(players, 10)
+        gameEngine.startGame()
+
+        gameEngine.applyAction("Bob", BettingAction.Fold("Bob"))
+        val afterView = gameEngine.getViewFor("Bob")
+
+        assertEquals(GamePhase.HAND_COMPLETE, afterView.phase)
+        assertNull(afterView.bettingRoundState)
+    }
+
+
+    /*
+     * TC04 — CALL deducts chips and increases pot:
+     * Start a game with Alice (dealer), Bob, and Charlie.
+     * Bob bets 50.
+     * Charlie calls.
+     * Verify Charlie's chips decreased by 50.
+     * Verify pot increased by 50.
+     *
+     */
+    @Test
+    fun callDeductsChipsAndIncreasesPot() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700),
+            PlayerState("Charlie", 800)
+        )
+
+        val gameEngine = GameEngine(players, 10)
+        gameEngine.startGame()
+        gameEngine.applyAction("Bob", BettingAction.Bet(
+            "Bob",
+            amount = 50
+        ))
+        val beforeView = gameEngine.getViewFor("Charlie")
+        gameEngine.applyAction("Charlie", BettingAction.Call(
+            "Charlie"
+        ))
+        val afterView = gameEngine.getViewFor("Charlie")
+
+        assertEquals(beforeView.pot + 50, afterView.pot)
+        assertEquals(beforeView.players.first { it.id == "Charlie" }.chips - 50, afterView.players.first { it.id == "Charlie" }.chips)
+    }
+
+    /*
+     * TC05 — BET deducts chips, increases pot, reopens queue for others:
+     * Start a game with Alice (dealer), Bob, and Charlie.
+     * Bob bets 50.
+     * Verify Bob's chips decreased by 50.
+     * Verify pot increased by 50.
+     * Verify Charlie and Alice are in playersPendingAction (they need to respond).
+     */
+    @Test
+    fun betDeductsChipsAndReopensQueue() {
+        val gameEngine = startThreePlayerGame()
+        val beforeView = gameEngine.getViewFor("Bob")
+
+        gameEngine.applyAction("Bob", BettingAction.Bet("Bob", amount = 50))
+        val afterView = gameEngine.getViewFor("Bob")
+
+        assertEquals(beforeView.chipsOf("Bob") - 50, afterView.chipsOf("Bob"))
+        assertEquals(beforeView.pot + 50, afterView.pot)
+
+        val bettingRound = assertNotNull(afterView.bettingRoundState)
+        assertEquals(listOf("Charlie", "Alice"), bettingRound.playersPendingAction)
+        assertEquals(50, bettingRound.currentBet)
+    }
+
+    /*
+     * TC06 — RAISE deducts chips, increases pot, reopens queue for others:
+     * Start a game with Alice (dealer), Bob, and Charlie.
+     * Bob bets 50.
+     * Charlie raises to 100.
+     * Verify Charlie's chips decreased by 100.
+     * Verify pot increased by 100 (measured after Bob's bet).
+     * Verify Alice and Bob are in playersPendingAction.
+     */
+    @Test
+    fun raiseDeductsChipsAndReopensQueue() {
+        val gameEngine = startThreePlayerGame()
+        gameEngine.applyAction("Bob", BettingAction.Bet("Bob", amount = 50))
+        val beforeView = gameEngine.getViewFor("Charlie")
+
+        gameEngine.applyAction("Charlie", BettingAction.Raise("Charlie", toAmount = 100))
+        val afterView = gameEngine.getViewFor("Charlie")
+
+        assertEquals(beforeView.chipsOf("Charlie") - 100, afterView.chipsOf("Charlie"))
+        assertEquals(beforeView.pot + 100, afterView.pot)
+
+        val bettingRound = assertNotNull(afterView.bettingRoundState)
+        assertEquals(setOf("Alice", "Bob"), bettingRound.playersPendingAction.toSet())
+        assertFalse("Charlie" in bettingRound.playersPendingAction)
+        assertEquals(100, bettingRound.currentBet)
+    }
+
+    /*
+     * TC07 — Reject action when game not started:
+     * Create a GameEngine without calling startGame().
+     * Call applyAction() for any action.
+     * Expect IllegalStateException.
+     */
+    @Test
+    fun rejectActionWhenGameNotStarted() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+        val gameEngine = GameEngine(players, 10)
+
+        assertFailsWith<IllegalStateException> {
+            gameEngine.applyAction("Bob", BettingAction.Check("Bob"))
+        }
+    }
+
+    /*
+     * TC08 — Reject action from wrong player:
+     * Start a game with Alice (dealer) and Bob.
+     * Alice tries to act when it is Bob's turn.
+     * Expect IllegalArgumentException.
+     * Verify state is unchanged.
+     */
+    @Test
+    fun rejectActionFromWrongPlayer() {
+        val gameEngine = startTwoPlayerGame()
+        val beforeView = gameEngine.getViewFor("Alice")
+
+        assertFailsWith<IllegalArgumentException> {
+            gameEngine.applyAction("Alice", BettingAction.Check("Alice"))
+        }
+
+        assertEquals(beforeView, gameEngine.getViewFor("Alice"))
+    }
+
+    /*
+     * TC09 — Reject action from folded player:
+     * Start a game with Alice (dealer), Bob, and Charlie.
+     * Bob folds.
+     * Bob tries to act again.
+     * Expect IllegalArgumentException.
+     */
+    @Test
+    fun rejectActionFromFoldedPlayer() {
+        val gameEngine = startThreePlayerGame()
+        gameEngine.applyAction("Bob", BettingAction.Fold("Bob"))
+
+        assertFailsWith<IllegalArgumentException> {
+            gameEngine.applyAction("Bob", BettingAction.Check("Bob"))
+        }
+    }
+
+    /*
+     * TC10 — Reject action from unknown player:
+     * Start a game with Alice and Bob.
+     * Call applyAction() with playerId "Charlie" who is not in the game.
+     * Expect IllegalArgumentException.
+     */
+    @Test
+    fun rejectActionFromUnknownPlayer() {
+        val gameEngine = startTwoPlayerGame()
+
+        assertFailsWith<IllegalArgumentException> {
+            gameEngine.applyAction("Charlie", BettingAction.Check("Charlie"))
+        }
+    }
+
+    /*
+     * TC11 — Reject action when player has insufficient chips:
+     * Start a game with Alice (dealer) and Bob (chips = 30).
+     * Bob tries to bet 50.
+     * Expect IllegalArgumentException.
+     * Verify state is unchanged.
+     */
+    @Test
+    fun rejectActionWhenInsufficientChips() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 30)
+        )
+        val gameEngine = GameEngine(players, 10)
+        gameEngine.startGame()
+        val beforeView = gameEngine.getViewFor("Bob")
+
+        assertFailsWith<IllegalArgumentException> {
+            gameEngine.applyAction("Bob", BettingAction.Bet("Bob", amount = 50))
+        }
+
+        assertEquals(beforeView, gameEngine.getViewFor("Bob"))
+    }
+
+    /*
+     * TC12 — Reject illegal action type (CHECK when bet is outstanding):
+     * Start a game with Alice (dealer), Bob, and Charlie.
+     * Bob bets 50.
+     * Charlie tries to check.
+     * Expect IllegalArgumentException.
+     */
+    @Test
+    fun rejectIllegalActionType() {
+        val gameEngine = startThreePlayerGame()
+        gameEngine.applyAction("Bob", BettingAction.Bet("Bob", amount = 50))
+        val beforeView = gameEngine.getViewFor("Charlie")
+
+        assertFailsWith<IllegalArgumentException> {
+            gameEngine.applyAction("Charlie", BettingAction.Check("Charlie"))
+        }
+
+        assertEquals(beforeView, gameEngine.getViewFor("Charlie"))
+    }
+
+    /*
+     * TC13 — Reject action in terminal phase:
+     * Start a game with Alice and Bob.
+     * Both players check each street, advance through all streets to SHOWDOWN.
+     * Try to call applyAction().
+     * Expect IllegalStateException.
+     *
+     * Note: players check before every advancePhase() so this test keeps
+     * passing once WS3 adds the "pending queue must be empty" guard.
+     */
+    @Test
+    fun rejectActionInTerminalPhase() {
+        val gameEngine = startTwoPlayerGame()
+
+        repeat(4) { // PREFLOP -> FLOP -> TURN -> RIVER -> SHOWDOWN
+            gameEngine.applyAction("Bob", BettingAction.Check("Bob"))
+            gameEngine.applyAction("Alice", BettingAction.Check("Alice"))
+            gameEngine.advancePhase()
+        }
+        assertEquals(GamePhase.SHOWDOWN, gameEngine.getViewFor("Bob").phase)
+
+        assertFailsWith<IllegalStateException> {
+            gameEngine.applyAction("Bob", BettingAction.Check("Bob"))
+        }
+    }
+
+    // ---- Part D helpers ----
+
+    /** Alice (dealer, 1000), Bob (700). Action order: Bob, Alice. */
+    private fun startTwoPlayerGame(): GameEngine {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700)
+        )
+        return GameEngine(players, 10).also { it.startGame() }
+    }
+
+    /** Alice (dealer, 1000), Bob (700), Charlie (800). Action order: Bob, Charlie, Alice. */
+    private fun startThreePlayerGame(): GameEngine {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700),
+            PlayerState("Charlie", 800)
+        )
+        return GameEngine(players, 10).also { it.startGame() }
+    }
+
+    private fun GameView.chipsOf(id: String): Int = players.first { it.id == id }.chips
 }

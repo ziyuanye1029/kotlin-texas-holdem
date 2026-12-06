@@ -4,7 +4,7 @@ import poker.model.*
 import poker.view.*
 import poker.rules.*
 
-class GameEngine (players: List<PlayerState>) {
+class GameEngine (players: List<PlayerState>, val minimumBet: Int) {
     // players need to be private so the outsiders wont be able to visit it.
     private val players = players.toList() // Keep a separate snapshot of the initial player list
     private var currentState: GameState? = null
@@ -112,6 +112,163 @@ class GameEngine (players: List<PlayerState>) {
         )
         deck = nextDeck
         currentState = nextState
+    }
+
+    fun applyAction(playerId: String, action: BettingAction): GameState {
+        // 1. Phase guard + bettingRoundState non-null
+        val state = checkNotNull(currentState) {
+            "Game not started"
+        }
+
+        val bettingRound = checkNotNull(state.bettingRoundState) {
+            "No active betting round"
+        }
+
+        require(playerId.isNotBlank()){
+            "Player Id cannot be blank"
+        }
+
+        // 2. Player exists, not folded, is current actor
+        val player = requireNotNull(state.players.firstOrNull { it.id == playerId }) {
+            "Player does not exist"
+        }
+
+        require(!player.hasFolded) {
+            "Current player has folded"
+        }
+
+        require(bettingRound.currentPlayerId == playerId) {
+            "Player is not the current actor"
+        }
+
+        // 3. Betting rules legality + compute expected payment
+
+        val expectedPayment = when (action) {
+            is BettingAction.Bet -> {
+                require(
+                    BettingRules.canBet(
+                        state = bettingRound,
+                        playerId = playerId,
+                        amount = action.amount,
+                        minimumBet = minimumBet
+                    )
+                ) {
+                    "Cannot bet"
+                }
+                action.amount
+            }
+            is BettingAction.Call -> {
+                require(
+                    BettingRules.canCall(state = bettingRound, playerId = playerId)
+                ) {
+                    "Cannot call"
+                }
+                BettingRules.calculateCallAmount(
+                    state = bettingRound,
+                    playerId = playerId
+                )
+            }
+            is BettingAction.Check -> {
+                require(
+                    BettingRules.canCheck(state = bettingRound, playerId = playerId)
+                ) {
+                    "Cannot check"
+                }
+                0
+            }
+            is BettingAction.Fold -> {
+                require(
+                    BettingRules.canFold(state = bettingRound, playerId = playerId)
+                ) {
+                    "Cannot fold"
+                }
+                0
+            }
+            is BettingAction.Raise -> {
+                require(
+                    BettingRules.canRaise(
+                        state = bettingRound,
+                        playerId = playerId,
+                        toAmount = action.toAmount
+                    )
+                ) {
+                    "Cannot raise"
+                }
+                action.toAmount - bettingRound.contributions.getValue(playerId)
+            }
+        }
+
+        // 4. chips >= expected payment
+        require(player.chips >= expectedPayment) {
+            "Player does not have enough chips"
+        }
+
+        // 5. Dispatch to BettingEngine
+        val nextBettingRound = when (action) {
+            is BettingAction.Bet -> BettingEngine.applyBet(
+                state = bettingRound,
+                playerId = playerId,
+                amount = action.amount,
+                minimumBet = minimumBet,
+                activePlayerIdsInOrder = state.players.filter { !it.hasFolded && it.chips > 0 }.map { it.id } // passed into BettingEngine.applyBet/applyRaise. It tells BettingEngine the full list of eligible players before this action, so it
+                                                                    // can calculate who needs to respond to the raise. BettingEngine uses this to build the new pending queue internally.
+            )
+            is BettingAction.Call -> BettingEngine.applyCall(
+                state = bettingRound,
+                playerId = playerId
+            )
+            is BettingAction.Check -> BettingEngine.applyCheck(
+                state = bettingRound,
+                playerId = playerId
+            )
+            is BettingAction.Fold -> BettingEngine.applyFold(
+                state = bettingRound,
+                playerId = playerId
+            )
+            is BettingAction.Raise -> BettingEngine.applyRaise(
+                state = bettingRound,
+                playerId = playerId,
+                toAmount = action.toAmount,
+                activePlayerIdsInOrder = state.players.filter { !it.hasFolded && it.chips > 0 }.map { it.id }
+            )
+        }
+
+        // 6&7. Update players + pot
+        // the updated PlayerState list after this action. Chips deducted, fold status set. This is the source of truth for who is still in the hand.
+        val nextPlayers = state.players.map { player ->
+            when {
+                player.id != playerId -> player
+                action is BettingAction.Fold -> player.copy(hasFolded = true)
+                else -> player.copy(chips = player.chips - expectedPayment)
+            }
+        }
+        val nextPot = state.pot + expectedPayment
+
+        // 8. Normalize pending queue
+        val nextPlayersPendingAction = nextBettingRound.playersPendingAction.filter { id ->
+            val p = nextPlayers.first { it.id == id }
+            !p.hasFolded && p.chips > 0
+        } // nextBettingRound.playersPendingAction — the queue BettingEngine produced after the action. For a raise, this re-opens responses for everyone except the raiser. For
+            // a check/call, it just removes the current player.
+
+        // 9. Early termination check
+        val (nextPhase, nextBettingRoundState) = if (nextPlayers.filter { !it.hasFolded }.size == 1) {
+            GamePhase.HAND_COMPLETE to null
+        } else {
+            state.phase to nextBettingRound.copy(playersPendingAction = nextPlayersPendingAction)
+        }
+
+        // 10. Commit
+        val nextState = GameState(
+            phase = nextPhase,
+            players = nextPlayers,
+            communityCards = state.communityCards,
+            pot = nextPot,
+            dealerPlayerId = state.dealerPlayerId,
+            bettingRoundState = nextBettingRoundState
+        )
+        currentState = nextState
+        return nextState
     }
 
     private fun buildActionOrder(players: List<PlayerState>, dealerPlayerId: String): List<String> {
