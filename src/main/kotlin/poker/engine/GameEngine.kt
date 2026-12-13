@@ -24,6 +24,10 @@ class GameEngine (players: List<PlayerState>, val minimumBet: Int) {
             "Players cannot have duplicate IDs"
         }
 
+        require(players.all { it.chips > 0 }) {
+            "Players must have chips to start the game"
+        }
+
         // Create & Shuffle Deck
         val localDeck = Deck()
         localDeck.shuffle()
@@ -278,7 +282,8 @@ class GameEngine (players: List<PlayerState>, val minimumBet: Int) {
     private fun buildActionOrder(players: List<PlayerState>, dealerPlayerId: String): List<String> {
         val dealerIndex = players.indexOfFirst { it.id == dealerPlayerId }
         val orderedPlayers = players.drop(dealerIndex + 1) + players.take(dealerIndex + 1)
-        return orderedPlayers.filter { !it.hasFolded && it.chips > 0 }.map { it.id }
+        val eligiblePlayerIds = orderedPlayers.filter { !it.hasFolded && it.chips > 0 }.map { it.id }
+        return if (eligiblePlayerIds.size > 1) eligiblePlayerIds else emptyList()
     }
 
 }

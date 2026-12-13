@@ -1148,6 +1148,77 @@ class GameEngineTest {
     }
 
 
+    /*
+     * TC03 — startGame rejects a player with zero chips:
+     * Create a game with Alice (1000), Bob (700), and Charlie (0).
+     * Call startGame().
+     * Expect IllegalArgumentException.
+     * Verify the game did not start: getViewFor("Alice") throws IllegalStateException.
+     */
+    @Test
+    fun startGameRejectsPlayerWithZeroChips() {
+        val players = listOf(
+            PlayerState("Alice", 1000),
+            PlayerState("Bob", 700),
+            PlayerState("Charlie", 0)
+        )
+        val gameEngine = GameEngine(players, 10)
+
+        assertFailsWith<IllegalArgumentException> {
+            gameEngine.startGame()
+        }
+
+        // currentState is still null, so getViewFor's checkNotNull fails
+        assertFailsWith<IllegalStateException> {
+            gameEngine.getViewFor("Alice")
+        }
+    }
+
+    /*
+     * TC04 — No-action streets when only one player can still act:
+     * Start a game with Alice (dealer, 1000) and Bob (700).
+     * Bob bets 700 (all his chips), Alice calls.
+     * Verify Bob's chips are 0.
+     * advancePhase() to FLOP.
+     * Verify phase is FLOP and playersPendingAction is empty.
+     * Verify Alice cannot act on FLOP (applyAction Check) — which exception, and why?
+     * advancePhase() to TURN, then RIVER, with no actions in between.
+     *   Each street: playersPendingAction is empty.
+     * advancePhase() to SHOWDOWN.
+     * Verify phase is SHOWDOWN and there are 5 community cards.
+     *
+     * Answer: IllegalArgumentException. bettingRoundState is non-null on FLOP,
+     * but the queue is empty, so currentPlayerId is null and
+     * require(bettingRound.currentPlayerId == playerId) fails.
+     */
+    @Test
+    fun noActionStreetsWhenOnlyOnePlayerCanAct() {
+        val gameEngine = startTwoPlayerGame() // Alice (dealer, 1000), Bob (700)
+
+        gameEngine.applyAction("Bob", BettingAction.Bet("Bob", amount = 700))
+        gameEngine.applyAction("Alice", BettingAction.Call("Alice"))
+        assertEquals(0, gameEngine.getViewFor("Alice").chipsOf("Bob"))
+
+        listOf(GamePhase.FLOP, GamePhase.TURN, GamePhase.RIVER).forEach { expectedPhase ->
+            gameEngine.advancePhase() // no actions needed in between
+            val view = gameEngine.getViewFor("Alice")
+            assertEquals(expectedPhase, view.phase)
+            val bettingRound = assertNotNull(view.bettingRoundState)
+            assertTrue(bettingRound.playersPendingAction.isEmpty())
+
+            if (expectedPhase == GamePhase.FLOP) {
+                assertFailsWith<IllegalArgumentException> {
+                    gameEngine.applyAction("Alice", BettingAction.Check("Alice"))
+                }
+            }
+        }
+
+        gameEngine.advancePhase()
+        val showdownView = gameEngine.getViewFor("Alice")
+        assertEquals(GamePhase.SHOWDOWN, showdownView.phase)
+        assertEquals(5, showdownView.communityCards.size)
+    }
+
     // ---- Part D helpers ----
 
     /** Alice (dealer, 1000), Bob (700). Action order: Bob, Alice. */
