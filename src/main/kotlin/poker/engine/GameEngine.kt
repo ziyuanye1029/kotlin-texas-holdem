@@ -91,6 +91,10 @@ class GameEngine (players: List<PlayerState>, val minimumBet: Int) {
             "Current phase cannot be advanced"
         }
 
+        check(state.bettingRoundState?.playersPendingAction.isNullOrEmpty()) {
+            "Cannot advance: players still pending action: ${state.bettingRoundState?.playersPendingAction}"
+        }
+
         val nextDeck = checkNotNull(deck).copy()
         val toPhase = GameRules.nextPhase(state.phase)
         val cardsNeeded = GameRules.calculateCommunityCardsNeeded(toPhase)

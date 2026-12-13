@@ -436,7 +436,7 @@ class GameEngineTest {
         val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
         val aliceBeforeView = gameEngine.getViewFor("Alice")
-        gameEngine.advancePhase()
+        gameEngine.checkAroundAndAdvance()
         val aliceAfterView = gameEngine.getViewFor("Alice")
 
         assertEquals(GamePhase.PREFLOP, aliceBeforeView.phase)
@@ -477,9 +477,9 @@ class GameEngineTest {
 
         val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
-        gameEngine.advancePhase() // to flop
+        gameEngine.checkAroundAndAdvance() // to flop
         val aliceFlopView = gameEngine.getViewFor("Alice")
-        gameEngine.advancePhase() // to turn
+        gameEngine.checkAroundAndAdvance() // to turn
         val aliceTurnView = gameEngine.getViewFor("Alice")
 
         assertEquals(GamePhase.TURN, aliceTurnView.phase)
@@ -519,10 +519,10 @@ class GameEngineTest {
 
         val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
-        gameEngine.advancePhase() // to flop
-        gameEngine.advancePhase() // to turn
+        gameEngine.checkAroundAndAdvance() // to flop
+        gameEngine.checkAroundAndAdvance() // to turn
         val aliceTurnView = gameEngine.getViewFor("Alice")
-        gameEngine.advancePhase() // to river
+        gameEngine.checkAroundAndAdvance() // to river
         val aliceRiverView = gameEngine.getViewFor("Alice")
 
         assertEquals(GamePhase.RIVER, aliceRiverView.phase)
@@ -564,11 +564,11 @@ class GameEngineTest {
 
         val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
-        gameEngine.advancePhase() // to flop
-        gameEngine.advancePhase() // to turn
-        gameEngine.advancePhase() // to river
+        gameEngine.checkAroundAndAdvance() // to flop
+        gameEngine.checkAroundAndAdvance() // to turn
+        gameEngine.checkAroundAndAdvance() // to river
         val aliceRiverView = gameEngine.getViewFor("Alice")
-        gameEngine.advancePhase() // to showdown
+        gameEngine.checkAroundAndAdvance() // to showdown
         val aliceShowdownView = gameEngine.getViewFor("Alice")
 
         assertEquals(GamePhase.SHOWDOWN, aliceShowdownView.phase)
@@ -606,10 +606,10 @@ class GameEngineTest {
 
         val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
-        gameEngine.advancePhase() // to flop
-        gameEngine.advancePhase() // to turn
-        gameEngine.advancePhase() // to river
-        gameEngine.advancePhase() // to showdown
+        gameEngine.checkAroundAndAdvance() // to flop
+        gameEngine.checkAroundAndAdvance() // to turn
+        gameEngine.checkAroundAndAdvance() // to river
+        gameEngine.checkAroundAndAdvance() // to showdown
         val aliceShowdownView = gameEngine.getViewFor("Alice")
 
         assertFailsWith<IllegalStateException> {
@@ -735,7 +735,7 @@ class GameEngineTest {
 
         val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
-        gameEngine.advancePhase()
+        gameEngine.checkAroundAndAdvance()
 
         assertEquals("Alice", gameEngine.getViewFor("Alice").dealerPlayerId)
     }
@@ -759,7 +759,7 @@ class GameEngineTest {
         gameEngine.startGame()
 
         listOf(GamePhase.FLOP, GamePhase.TURN, GamePhase.RIVER).forEach { expectedPhase ->
-            gameEngine.advancePhase()
+            gameEngine.checkAroundAndAdvance()
             val view = gameEngine.getViewFor("Alice")
             val bettingRound = assertNotNull(view.bettingRoundState)
 
@@ -785,7 +785,7 @@ class GameEngineTest {
 
         val gameEngine = GameEngine(players, 10)
         gameEngine.startGame()
-        repeat(4) { gameEngine.advancePhase() }
+        repeat(4) { gameEngine.checkAroundAndAdvance() }
         val view = gameEngine.getViewFor("Alice")
 
         assertEquals(GamePhase.SHOWDOWN, view.phase)
@@ -1099,6 +1099,55 @@ class GameEngineTest {
         }
     }
 
+    /**
+     * PART E — WS3 Round & Hand Lifecycle
+     *
+     * TC01 — advancePhase rejected while players are still pending action:
+     * Start a game with Alice (dealer) and Bob.
+     * Nobody acts (Bob is still pending).
+     * Call advancePhase().
+     * Expect IllegalStateException.
+     * Verify state is unchanged (compare getViewFor before / after):
+     *   phase still PREFLOP, community cards unchanged, pot unchanged.
+     *
+     */
+    @Test
+    fun advancePhaseRejectedWhilePlayersPending() {
+        val gameEngine = startTwoPlayerGame()
+        val beforeView = gameEngine.getViewFor("Alice")
+        assertFailsWith<IllegalStateException> { gameEngine.advancePhase() }
+        val afterView = gameEngine.getViewFor("Alice")
+        assertEquals(beforeView, afterView)
+        assertEquals(GamePhase.PREFLOP, afterView.phase)
+    }
+
+
+    /*
+     * TC02 — advancePhase succeeds once every player has checked:
+     * Start a game with Alice (dealer) and Bob.
+     * Bob checks, then Alice checks.
+     * Verify playersPendingAction is empty and phase is still PREFLOP
+     *   (round is complete, but phase only changes on explicit advance).
+     * Call advancePhase().
+     * Verify phase is FLOP and there are 3 community cards.
+     *
+     */
+    @Test
+    fun advancePhaseSucceedsAfterAllPlayersCheck() {
+        val gameEngine = startTwoPlayerGame()
+        gameEngine.applyAction("Bob", BettingAction.Check("Bob"))
+        gameEngine.applyAction("Alice", BettingAction.Check("Alice"))
+        val aliceView = gameEngine.getViewFor("Alice")
+        val bettingRoundState = assertNotNull(aliceView.bettingRoundState)
+        assertTrue(bettingRoundState.playersPendingAction.isEmpty())
+        assertEquals(GamePhase.PREFLOP, aliceView.phase)
+        gameEngine.advancePhase()
+        val afterView = gameEngine.getViewFor("Alice")
+        assertEquals(3, afterView.communityCards.size)
+        assertEquals(GamePhase.FLOP, afterView.phase)
+    }
+
+
     // ---- Part D helpers ----
 
     /** Alice (dealer, 1000), Bob (700). Action order: Bob, Alice. */
@@ -1121,4 +1170,18 @@ class GameEngineTest {
     }
 
     private fun GameView.chipsOf(id: String): Int = players.first { it.id == id }.chips
+
+    /**
+     * Every player still pending on the current street checks, then advances.
+     * Needed since WS3.2: advancePhase() rejects while playersPendingAction is non-empty.
+     */
+    private fun GameEngine.checkAroundAndAdvance(viewerId: String = "Alice") {
+        while (true) {
+            val nextPlayer = getViewFor(viewerId).bettingRoundState
+                ?.playersPendingAction
+                ?.firstOrNull() ?: break
+            applyAction(nextPlayer, BettingAction.Check(nextPlayer))
+        }
+        advancePhase()
+    }
 }
